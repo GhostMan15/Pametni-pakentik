@@ -165,7 +165,7 @@ fun QRMainScreen(
                             )
                         }
                     }
-
+                    extractBoxIdFromUrl(result)
                     Spacer(Modifier.height(20.dp))
 
                     if (scanning) {
@@ -239,5 +239,23 @@ fun CameraPreview(
             )
 
         }, ContextCompat.getMainExecutor(context))
+    }
+}
+
+fun extractBoxIdFromUrl(url: String): Int? {
+    return try {
+        // Razdelimo niz glede na poševnico "/"
+        val parts = url.split("/")
+
+        // ID paketnika je v tem primeru na indexu 4,
+        // ker se HTTPS: šteje kot 0, prazen prostor po // kot 1 in 2...
+        // Najbolje je poiskati del, ki vsebuje 6 številk ali preprosto vzeti 4. element
+        val rawId = parts[4]
+
+        // Pretvori v Int (avtomatsko odstrani vodilne ničle: "001955" -> 1955)
+        rawId.toInt()
+    } catch (e: Exception) {
+        e.printStackTrace()
+        null // Če pride do napake pri branju, vrne null
     }
 }
