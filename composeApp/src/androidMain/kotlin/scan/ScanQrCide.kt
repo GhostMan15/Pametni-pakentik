@@ -1,4 +1,0 @@
-package scan
-
-class ScanQrCide {
-}
