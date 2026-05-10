@@ -1,37 +1,53 @@
 
-
 package scan
+
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.ui.tooling.preview.Preview as ComposePreview
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
+
 import androidx.activity.ComponentActivity
-import androidx.camera.core.*
+
+import androidx.camera.core.CameraSelector
+import androidx.camera.core.ExperimentalGetImage
+import androidx.camera.core.ImageAnalysis
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
+import androidx.camera.core.Preview as CameraPreview
+
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+
+import androidx.compose.foundation.shape.RoundedCornerShape
+
 import androidx.compose.material3.*
+
 import androidx.compose.runtime.*
+
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+
 import androidx.compose.ui.platform.LocalContext
+
+import androidx.compose.ui.text.font.FontWeight
+
+import androidx.compose.ui.tooling.preview.Preview as ComposePreview
+
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
 import androidx.compose.ui.viewinterop.AndroidView
+
 import androidx.core.content.ContextCompat
+
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.common.InputImage
+
 import okhttp3.*
+
 import java.io.*
 import java.util.concurrent.Executors
-import androidx.camera.core.ImageAnalysis
-import androidx.camera.core.CameraSelector
-import androidx.camera.core.Preview as CameraPreview
-import  androidx.camera.core.ExperimentalGetImage
-import androidx.compose.foundation.clickable
-
 
 
 @ComposePreview
@@ -43,47 +59,127 @@ fun QRMainScreen(
     var scanning by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf("No QR scanned yet") }
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        Color(0xFF0F172A),
+                        Color(0xFF1E293B)
+                    )
+                )
+            )
     ) {
 
-        Text("QR Scanner", style = MaterialTheme.typography.headlineMedium)
-
-        Spacer(Modifier.height(16.dp))
-
-        Button(
-            onClick = { scanning = true },
-            enabled = hasPermission
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
-            Text("Open Camera")
-        }
 
-        Spacer(Modifier.height(16.dp))
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = Color(0xFF1E293B)
+                ),
+                elevation = CardDefaults.cardElevation(12.dp)
+            ) {
 
-        Text(text = "Result: $result",
-            color = Color.Blue,
-            modifier = Modifier.clickable {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
 
-                if (result.startsWith("http")) {
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(result))
-                    context.startActivity(intent)
+
+
+                    Spacer(Modifier.height(16.dp))
+
+                    Text(
+                        text = "QR Scanner",
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+
+                    Spacer(Modifier.height(24.dp))
+
+                    Button(
+                        onClick = { scanning = true },
+                        enabled = hasPermission,
+                        shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF06B6D4),
+                            contentColor = Color.White
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(55.dp)
+                    ) {
+                        Text(
+                            "Open Camera",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+
+                    Spacer(Modifier.height(24.dp))
+
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = Color(0xFF334155)
+                        )
+                    ) {
+
+                        Column(
+                            modifier = Modifier.padding(18.dp)
+                        ) {
+
+                            Text(
+                                text = "Scanned Result",
+                                color = Color.LightGray,
+                                fontSize = 14.sp
+                            )
+
+                            Spacer(Modifier.height(8.dp))
+
+                            Text(
+                                text = result,
+                                color = Color.Cyan,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier.clickable {
+
+                                    if (result.startsWith("http")) {
+                                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(result))
+                                        context.startActivity(intent)
+                                    }
+                                }
+                            )
+                        }
+                    }
+
+                    Spacer(Modifier.height(20.dp))
+
+                    if (scanning) {
+                        CameraPreview(
+                            onQRCodeDetected = { qr ->
+                                result = qr
+                                scanning = false
+                            }
+                        )
+                    }
                 }
-            })
-
-        Spacer(Modifier.height(16.dp))
-
-        if (scanning) {
-            CameraPreview(
-                onQRCodeDetected = { qr ->
-                    result = qr
-                    scanning = false
-                }
-            )
+            }
         }
     }
-
 }
 
 @androidx.annotation.OptIn(ExperimentalGetImage::class)
