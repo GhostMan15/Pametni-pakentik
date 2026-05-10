@@ -17,8 +17,25 @@ kotlin {
     
     sourceSets {
         androidMain.dependencies {
+            //Knjiznica za klic API
+            implementation("com.squareup.okhttp3:okhttp:5.3.0")
+
+            //Dostop do kamere
+            val cameraxVersion = "1.3.0"
+            implementation("androidx.camera:camera-core:$cameraxVersion")
+            implementation("androidx.camera:camera-camera2:$cameraxVersion")
+            implementation("androidx.camera:camera-lifecycle:$cameraxVersion")
+            implementation("androidx.camera:camera-view:$cameraxVersion")
+
+            //QR Scanning
+            implementation("com.google.mlkit:barcode-scanning:17.3.0")
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.activity.compose)
+            implementation(libs.mlkit.barcode.scanning)
+            implementation(libs.androidx.camera.core)
+            implementation(libs.androidx.camera.camera2)
+            implementation(libs.androidx.camera.lifecycle)
+            implementation(libs.androidx.camera.view)
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)
@@ -42,7 +59,7 @@ android {
 
     defaultConfig {
         applicationId = "org.example.project"
-        minSdk = libs.versions.android.minSdk.get().toInt()
+        minSdk = 23
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
         versionName = "1.0"
