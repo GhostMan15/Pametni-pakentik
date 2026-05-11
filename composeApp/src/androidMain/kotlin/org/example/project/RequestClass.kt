@@ -2,7 +2,7 @@ package org.example.project
 
 data class OpenBoxRequest(
     val boxId: Int = 1955,
-    val tokenFormat: Int = 5
+    val tokenFormat: Int = 2
 )
 
 data class OpenBoxResponse(

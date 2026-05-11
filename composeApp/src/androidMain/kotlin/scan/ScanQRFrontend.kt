@@ -181,7 +181,7 @@ fun QRMainScreen(
 
                                 if (boxId != null) {
                                     statusMessage = "Odpiranje predala $boxId..."
-                                    direct4MeService.openBox(boxId) { responseData ->
+                                    direct4MeService.openBox(boxId, context) { responseData ->
                                         statusMessage = if (responseData != null) {
                                             "Predal odprt! Token: $responseData"
                                         } else {
