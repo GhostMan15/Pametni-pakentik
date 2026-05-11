@@ -45,6 +45,7 @@ import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.common.InputImage
 
 import okhttp3.*
+import org.example.project.Direct4MeService
 
 import java.io.*
 import java.util.concurrent.Executors
@@ -54,7 +55,10 @@ import java.util.concurrent.Executors
 @Composable
 fun QRMainScreen(
     hasPermission: Boolean
+
 ) {
+    val direct4MeService = remember { Direct4MeService() }
+    var statusMessage by remember { mutableStateOf("") }
     val context = LocalContext.current
     var scanning by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf("No QR scanned yet") }
@@ -173,9 +177,38 @@ fun QRMainScreen(
                             onQRCodeDetected = { qr ->
                                 result = qr
                                 scanning = false
+                                val boxId = extractBoxIdFromUrl(result)
+
+                                if (boxId != null) {
+                                    statusMessage = "Odpiranje predala $boxId..."
+                                    direct4MeService.openBox(boxId) { responseData ->
+                                        statusMessage = if (responseData != null) {
+                                            "Predal odprt! Token: $responseData"
+                                        } else {
+                                            "Napaka pri odpiranju predala."
+                                        }
+                                    }
+                                } else {
+                                    statusMessage = "QR koda ne vsebuje veljavnega ID-ja."
+                                }
                             }
                         )
                     }
+                }
+            }
+            if (statusMessage.isNotEmpty()) {
+                Spacer(Modifier.height(12.dp))
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1E3A2F))
+                ) {
+                    Text(
+                        text = statusMessage,
+                        color = Color(0xFF4ADE80),
+                        fontSize = 14.sp,
+                        modifier = Modifier.padding(16.dp)
+                    )
                 }
             }
         }
