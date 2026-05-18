@@ -59,7 +59,10 @@ object TokenHandler {
         return wavFile
     }
 
-    private fun playWav(wavFile: File) {
+    private fun playWav(
+        wavFile: File,
+        //pocaka do konca predvajanja in vpr če se je paketnik odprl al ne
+        onFinished: (()->Unit)?= null) {
         val mediaPlayer = MediaPlayer()
         try {
             mediaPlayer.setDataSource(wavFile.absolutePath)
@@ -67,6 +70,7 @@ object TokenHandler {
             mediaPlayer.start()
             mediaPlayer.setOnCompletionListener {
                 it.release()
+                onFinished?.invoke()
             }
         } catch (e: Exception) {
             e.printStackTrace()

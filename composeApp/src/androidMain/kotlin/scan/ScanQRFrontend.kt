@@ -46,6 +46,7 @@ import com.google.mlkit.vision.common.InputImage
 
 import okhttp3.*
 import org.example.project.Direct4MeService
+import org.example.project.SuccessfulOpeningPopUp
 
 import java.io.*
 import java.util.concurrent.Executors
@@ -62,6 +63,8 @@ fun QRMainScreen(
     val context = LocalContext.current
     var scanning by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf("No QR scanned yet") }
+    var showPopup by remember { mutableStateOf(false) }
+    var popupResponse by remember { mutableStateOf("") }
 
     Box(
         modifier = Modifier
@@ -182,18 +185,35 @@ fun QRMainScreen(
                                 if (boxId != null) {
                                     statusMessage = "Odpiranje predala $boxId..."
                                     direct4MeService.openBox(boxId, context) { responseData ->
-                                        statusMessage = if (responseData != null) {
-                                            "Predal odprt! Token: $responseData"
+                                        if (responseData != null) {
+                                            statusMessage = "Predal odprt! Token: $responseData"
+                                            popupResponse = responseData
+                                            showPopup = true
+
                                         } else {
-                                            "Napaka pri odpiranju predala."
+                                            statusMessage = "Napaka pri odpiranju predala."
                                         }
                                     }
                                 } else {
                                     statusMessage = "QR koda ne vsebuje veljavnega ID-ja."
                                 }
+
                             }
                         )
                     }
+                }
+                if (showPopup) {
+                    SuccessfulOpeningPopUp(
+                        response = popupResponse,
+
+                        onDismissRequest = {
+                            showPopup = false
+                        },
+
+                        onConfirmation = {
+                            showPopup = false
+                        }
+                    )
                 }
             }
             if (statusMessage.isNotEmpty()) {
