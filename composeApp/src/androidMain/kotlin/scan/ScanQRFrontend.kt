@@ -3,6 +3,8 @@ package scan
 
 import android.content.Intent
 import android.net.Uri
+import android.util.Log
+import android.widget.Toast
 
 import androidx.activity.ComponentActivity
 
@@ -47,6 +49,7 @@ import com.google.mlkit.vision.common.InputImage
 import okhttp3.*
 import org.example.project.Direct4MeService
 import org.example.project.SuccessfulOpeningPopUp
+import org.example.project.TokenHandler
 
 import java.io.*
 import java.util.concurrent.Executors
@@ -60,11 +63,16 @@ fun QRMainScreen(
 ) {
     val direct4MeService = remember { Direct4MeService() }
     var statusMessage by remember { mutableStateOf("") }
+
     val context = LocalContext.current
     var scanning by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf("No QR scanned yet") }
+
     var showPopup by remember { mutableStateOf(false) }
     var popupResponse by remember { mutableStateOf("") }
+    var wavFile by remember { mutableStateOf<File?>(null) }
+    //DE se sound in popup ui izavjata na istem threadu
+    val activity = context as ComponentActivity
 
     Box(
         modifier = Modifier
@@ -181,40 +189,34 @@ fun QRMainScreen(
                                 result = qr
                                 scanning = false
                                 val boxId = extractBoxIdFromUrl(result)
+                                if (boxId == null){
+                                    statusMessage = "Neveljaven QR"
+                                    return@CameraPreview
+                                }
+                                statusMessage = "Odpiranje paketmoata: $boxId"
 
-                                if (boxId != null) {
-                                    statusMessage = "Odpiranje predala $boxId..."
-                                    direct4MeService.openBox(boxId, context) { responseData ->
-                                        if (responseData != null) {
-                                            statusMessage = "Predal odprt! Token: $responseData"
-                                            popupResponse = responseData
-                                            showPopup = true
-
-                                        } else {
-                                            statusMessage = "Napaka pri odpiranju predala."
+                                direct4MeService.openBox(boxId){response ->
+                                    if(response == null){
+                                        statusMessage = "Error"
+                                        return@openBox
+                                    }
+                                    val file = TokenHandler.handleTokenResponse(response, context)
+                                    wavFile = file
+                                    if(file != null){
+                                        TokenHandler.playWav(file){
+                                            activity.runOnUiThread {
+                                                showPopup = true
+                                                popupResponse = "Ali se je paketnik odprl?"
+                                            }
                                         }
                                     }
-                                } else {
-                                    statusMessage = "QR koda ne vsebuje veljavnega ID-ja."
                                 }
 
                             }
                         )
                     }
                 }
-                if (showPopup) {
-                    SuccessfulOpeningPopUp(
-                        response = popupResponse,
 
-                        onDismissRequest = {
-                            showPopup = false
-                        },
-
-                        onConfirmation = {
-                            showPopup = false
-                        }
-                    )
-                }
             }
             if (statusMessage.isNotEmpty()) {
                 Spacer(Modifier.height(12.dp))
@@ -230,6 +232,28 @@ fun QRMainScreen(
                         modifier = Modifier.padding(16.dp)
                     )
                 }
+            }
+            if (showPopup) {
+                Log.d("Response","DIALOG SHOULD BE DISPLAYED")
+                SuccessfulOpeningPopUp(
+                    response = popupResponse,
+                    onDismissRequest = {
+
+                        showPopup = false
+
+                        //Ce je odgovor ne ponovno predvaja zvok na istem thredu
+                        wavFile?.let {file ->
+                            TokenHandler.playWav(file) {
+                                activity.runOnUiThread {
+                                    showPopup = true
+                                }
+                            }
+                        }
+                    },
+                    onConfirmation = {
+                        showPopup = false
+                    }
+                )
             }
         }
     }
