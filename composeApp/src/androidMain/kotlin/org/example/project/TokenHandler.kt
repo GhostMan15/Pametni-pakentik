@@ -3,14 +3,18 @@ package org.example.project
 import android.content.Context
 import android.media.MediaPlayer
 import android.util.Base64
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import org.json.JSONObject
 import java.io.*
 import java.util.zip.ZipInputStream
 
 object TokenHandler {
-
-    fun handleTokenResponse(jsonBody: String, context: Context, onResult: (String?) -> Unit) {
-        try {
+    fun handleTokenResponse(jsonBody: String, context: Context): File? {
+      return try {
             val jsonResponse = JSONObject(jsonBody)
             val base64Data = jsonResponse.getString("data")
 
@@ -21,21 +25,12 @@ object TokenHandler {
             val zipFile = File(context.cacheDir, "token.zip")
             zipFile.writeBytes(zipBytes)
 
-            // 3. Unpacki ZIP in poišči .wav datoteko
-            val wavFile = extractWavFromZip(zipFile, context.cacheDir)
+           extractWavFromZip(zipFile,context.cacheDir)
 
-            if (wavFile != null) {
-                // 4. Predvajaj WAV žeton
-                playWav(wavFile)
-                onResult("Token predvajan: ${wavFile.name}")
-            } else {
-                onResult("WAV datoteka ni bila najdena v ZIP-u.")
-            }
-
-        } catch (e: Exception) {
+      } catch (e: Exception) {
             e.printStackTrace()
-            onResult(null)
-        }
+            null
+      }
     }
 
     private fun extractWavFromZip(zipFile: File, outputDir: File): File? {
@@ -59,7 +54,11 @@ object TokenHandler {
         return wavFile
     }
 
-    private fun playWav(wavFile: File) {
+    fun playWav(
+        wavFile: File,
+        //pocaka do konca predvajanja in vpr če se je paketnik odprl al ne
+        onFinished: (()->Unit)?= null) {
+        println("Trying to play: ${wavFile.absolutePath}")
         val mediaPlayer = MediaPlayer()
         try {
             mediaPlayer.setDataSource(wavFile.absolutePath)
@@ -67,6 +66,7 @@ object TokenHandler {
             mediaPlayer.start()
             mediaPlayer.setOnCompletionListener {
                 it.release()
+                onFinished?.invoke()
             }
         } catch (e: Exception) {
             e.printStackTrace()
