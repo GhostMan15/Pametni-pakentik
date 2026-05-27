@@ -243,9 +243,10 @@ fun QRMainScreen(
                 SuccessfulOpeningPopUp(
                     onConfirmation = {
                         showPopup = false
-
+                        Log.d("TEST_ODKLEP", "Gumb Da pritisnjen! scannedBoxId je: $scannedBoxId")
                         scannedBoxId?.let { boxId ->
                             posljiZahtevoZaOdklep(
+                                mailboxId = boxId.toString(),
                                 deviceId = boxId.toString(),
                                 trenutniUserId = userId
                             )
