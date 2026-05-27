@@ -236,6 +236,9 @@ fun QRMainScreen(
             if (showPopup) {
                 Log.d("Response","DIALOG SHOULD BE DISPLAYED")
                 SuccessfulOpeningPopUp(
+                    onConfirmation = {
+                        showPopup = false
+                    },
                     response = popupResponse,
                     onDismissRequest = {
 
@@ -249,10 +252,8 @@ fun QRMainScreen(
                                 }
                             }
                         }
-                    },
-                    onConfirmation = {
-                        showPopup = false
                     }
+
                 )
             }
         }
