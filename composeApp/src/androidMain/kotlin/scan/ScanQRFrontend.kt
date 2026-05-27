@@ -4,7 +4,6 @@ package scan
 import android.content.Intent
 import android.net.Uri
 import android.util.Log
-import android.widget.Toast
 
 import androidx.activity.ComponentActivity
 
@@ -46,10 +45,10 @@ import androidx.core.content.ContextCompat
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.common.InputImage
 
-import okhttp3.*
 import org.example.project.Direct4MeService
 import org.example.project.SuccessfulOpeningPopUp
 import org.example.project.TokenHandler
+import org.example.project.posljiZahtevoZaOdklep
 
 import java.io.*
 import java.util.concurrent.Executors
@@ -58,8 +57,8 @@ import java.util.concurrent.Executors
 @ComposePreview
 @Composable
 fun QRMainScreen(
-    hasPermission: Boolean
-
+    hasPermission: Boolean,
+    userId: String = "trenutni_user_id"
 ) {
     val direct4MeService = remember { Direct4MeService() }
     var statusMessage by remember { mutableStateOf("") }
@@ -73,6 +72,11 @@ fun QRMainScreen(
     var wavFile by remember { mutableStateOf<File?>(null) }
     //DE se sound in popup ui izavjata na istem threadu
     val activity = context as ComponentActivity
+    var scannedBoxId by remember { mutableStateOf<Int?>(null) }
+
+
+
+
 
     Box(
         modifier = Modifier
@@ -193,6 +197,7 @@ fun QRMainScreen(
                                     statusMessage = "Neveljaven QR"
                                     return@CameraPreview
                                 }
+                                scannedBoxId = boxId
                                 statusMessage = "Odpiranje paketmoata: $boxId"
 
                                 direct4MeService.openBox(boxId){response ->
@@ -238,6 +243,13 @@ fun QRMainScreen(
                 SuccessfulOpeningPopUp(
                     onConfirmation = {
                         showPopup = false
+
+                        scannedBoxId?.let { boxId ->
+                            posljiZahtevoZaOdklep(
+                                deviceId = boxId.toString(),
+                                trenutniUserId = userId
+                            )
+                        }
                     },
                     response = popupResponse,
                     onDismissRequest = {
