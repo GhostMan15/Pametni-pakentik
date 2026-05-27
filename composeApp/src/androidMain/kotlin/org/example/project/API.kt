@@ -13,7 +13,7 @@ class Direct4MeService {
     private val apiKey = "9ea96945-3a37-4638-a5d4-22e89fbc998f"
     private val url = "https://api-d4me-stage.direct4.me/sandbox/v1/Access/openbox"
 
-    fun openBox(boxId: Int, context: Context, onResult: (String?) -> Unit) {
+    fun openBox(boxId: Int, onResult: (String?) -> Unit) {
         val json = JSONObject().apply {
             put("boxId", boxId)
             put("tokenFormat", 2)
@@ -39,8 +39,9 @@ class Direct4MeService {
                     onResult(null)
                     return
                 }
+                onResult(body)
                 // Pokliči TokenHandler
-                TokenHandler.handleTokenResponse(body, context, onResult)
+                //TokenHandler.handleTokenResponse(body, context, onResult)
             }
         })
     }
