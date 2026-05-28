@@ -261,12 +261,13 @@ fun LoginScreen(
                                 }
                                 isLoading = true
                                 scope.launch {
-                                    authService.login(email, password) { success, message ->
+                                    authService.login(email, password) { success, token, userId ->
                                         isLoading = false
                                         if (success) {
-                                            onLoginSuccess(email)
+                                            SessionManager.saveSession(context, token, userId)
+                                            onLoginSuccess(userId)
                                         } else {
-                                            errorMessage = message
+                                            errorMessage = token
                                         }
                                     }
                                 }
