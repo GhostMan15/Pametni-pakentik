@@ -1,0 +1,304 @@
+package org.example.project
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.launch
+
+@Composable
+fun LoginScreen(
+    onLoginSuccess: (String) -> Unit,
+    onNavigateToQR: () -> Unit
+) {
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val authService = remember { AuthService() }
+    
+    var name by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var isRegistration by remember { mutableStateOf(false) }
+    var confirmPassword by remember { mutableStateOf("") }
+    var isLoading by remember { mutableStateOf(false) }
+    var errorMessage by remember { mutableStateOf("") }
+    var showPassword by remember { mutableStateOf(false) }
+    var showConfirmPassword by remember { mutableStateOf(false) }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        Color(0xFF0F172A),
+                        Color(0xFF1E293B)
+                    )
+                )
+            )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .wrapContentHeight(),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = Color(0xFF1E293B)
+                ),
+                elevation = CardDefaults.cardElevation(12.dp)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(32.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = if (isRegistration) "Registracija" else "Prijava",
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+
+                    Spacer(Modifier.height(32.dp))
+
+                    if (isRegistration) {
+                        OutlinedTextField(
+                            value = name,
+                            onValueChange = { name = it },
+                            label = { Text("Ime", color = Color.LightGray) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(56.dp),
+                            singleLine = true,
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = Color.White,
+                                unfocusedTextColor = Color.LightGray,
+                                focusedBorderColor = Color(0xFF06B6D4),
+                                unfocusedBorderColor = Color.LightGray,
+                                focusedLabelColor = Color(0xFF06B6D4),
+                                cursorColor = Color(0xFF06B6D4)
+                            ),
+                            shape = RoundedCornerShape(12.dp)
+                        )
+
+                        Spacer(Modifier.height(16.dp))
+                    }
+
+                    OutlinedTextField(
+                        value = email,
+                        onValueChange = { email = it },
+                        label = { Text("Email", color = Color.LightGray) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                        singleLine = true,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = Color.White,
+                            unfocusedTextColor = Color.LightGray,
+                            focusedBorderColor = Color(0xFF06B6D4),
+                            unfocusedBorderColor = Color.LightGray,
+                            focusedLabelColor = Color(0xFF06B6D4),
+                            cursorColor = Color(0xFF06B6D4)
+                        ),
+                        shape = RoundedCornerShape(12.dp)
+                    )
+
+                    Spacer(Modifier.height(16.dp))
+
+                    OutlinedTextField(
+                        value = password,
+                        onValueChange = { password = it },
+                        label = { Text("Geslo", color = Color.LightGray) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp),
+                        singleLine = true,
+                        visualTransformation = if (showPassword) 
+                            androidx.compose.ui.text.input.VisualTransformation.None 
+                        else 
+                            PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = Color.White,
+                            unfocusedTextColor = Color.LightGray,
+                            focusedBorderColor = Color(0xFF06B6D4),
+                            unfocusedBorderColor = Color.LightGray,
+                            focusedLabelColor = Color(0xFF06B6D4),
+                            cursorColor = Color(0xFF06B6D4)
+                        ),
+                        shape = RoundedCornerShape(12.dp),
+                        trailingIcon = {
+                            Button(
+                                onClick = { showPassword = !showPassword },
+                                modifier = Modifier.wrapContentWidth(),
+                                colors = ButtonDefaults.textButtonColors()
+                            ) {
+                                Text(if (showPassword) "Skrij" else "Pokaži", fontSize = 12.sp)
+                            }
+                        }
+                    )
+
+                    if (isRegistration) {
+                        Spacer(Modifier.height(16.dp))
+
+                        OutlinedTextField(
+                            value = confirmPassword,
+                            onValueChange = { confirmPassword = it },
+                            label = { Text("Potvrdi geslo", color = Color.LightGray) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(56.dp),
+                            singleLine = true,
+                            visualTransformation = if (showConfirmPassword)
+                                androidx.compose.ui.text.input.VisualTransformation.None
+                            else
+                                PasswordVisualTransformation(),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = Color.White,
+                                unfocusedTextColor = Color.LightGray,
+                                focusedBorderColor = Color(0xFF06B6D4),
+                                unfocusedBorderColor = Color.LightGray,
+                                focusedLabelColor = Color(0xFF06B6D4),
+                                cursorColor = Color(0xFF06B6D4)
+                            ),
+                            shape = RoundedCornerShape(12.dp),
+                            trailingIcon = {
+                                Button(
+                                    onClick = { showConfirmPassword = !showConfirmPassword },
+                                    modifier = Modifier.wrapContentWidth(),
+                                    colors = ButtonDefaults.textButtonColors()
+                                ) {
+                                    Text(if (showConfirmPassword) "Skrij" else "Pokaži", fontSize = 12.sp)
+                                }
+                            }
+                        )
+                    }
+
+                    if (errorMessage.isNotEmpty()) {
+                        Spacer(Modifier.height(16.dp))
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFF7F1D1D))
+                        ) {
+                            Text(
+                                text = errorMessage,
+                                color = Color(0xFFFCA5A5),
+                                fontSize = 14.sp,
+                                modifier = Modifier.padding(12.dp)
+                            )
+                        }
+                    }
+
+                    Spacer(Modifier.height(32.dp))
+
+                    Button(
+                        onClick = {
+                            errorMessage = ""
+                            if (isRegistration) {
+                                if (name.isEmpty() || email.isEmpty() || password.isEmpty() || confirmPassword.isEmpty()) {
+                                    errorMessage = "Vsa polja so obavezna"
+                                    return@Button
+                                }
+                                if (password != confirmPassword) {
+                                    errorMessage = "Gesli se ne ujemata"
+                                    return@Button
+                                }
+                                isLoading = true
+                                scope.launch {
+                                    authService.register(name, email, password) { success, message ->
+                                        isLoading = false
+                                        if (success) {
+                                            onLoginSuccess(email)
+                                        } else {
+                                            errorMessage = message
+                                        }
+                                    }
+                                }
+                            } else {
+                                if (email.isEmpty() || password.isEmpty()) {
+                                    errorMessage = "Vsa polja so obavezna"
+                                    return@Button
+                                }
+                                isLoading = true
+                                scope.launch {
+                                    authService.login(email, password) { success, message ->
+                                        isLoading = false
+                                        if (success) {
+                                            onLoginSuccess(email)
+                                        } else {
+                                            errorMessage = message
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        enabled = !isLoading,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF06B6D4),
+                            contentColor = Color.White
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(55.dp)
+                    ) {
+                        if (isLoading) {
+                            CircularProgressIndicator(
+                                color = Color.White,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        } else {
+                            Text(
+                                if (isRegistration) "Registriraj se" else "Prijavi se",
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+
+                    Spacer(Modifier.height(16.dp))
+
+                    TextButton(
+                        onClick = {
+                            isRegistration = !isRegistration
+                            errorMessage = ""
+                            name = ""
+                            email = ""
+                            password = ""
+                            confirmPassword = ""
+                        }
+                    ) {
+                        Text(
+                            if (isRegistration) "Že imaš račun? Prijavi se" else "Nemaš računa? Registriraj se",
+                            color = Color(0xFF06B6D4),
+                            fontSize = 14.sp
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
