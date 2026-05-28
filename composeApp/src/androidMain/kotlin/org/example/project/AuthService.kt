@@ -20,7 +20,7 @@ class AuthService {
             .toRequestBody("application/json".toMediaType())
 
         val request = Request.Builder()
-            .url("$baseUrl/login")
+            .url("$baseUrl/api/auth/login")
             .post(requestBody)
             .build()
 
@@ -35,6 +35,7 @@ class AuthService {
                     try {
                         val jsonResponse = JSONObject(body)
                         val token = jsonResponse.optString("token", "")
+                        val userId = jsonResponse.optString("userId", "")
                         if (token.isNotEmpty()) {
                             onResult(true, token)
                         } else {
@@ -69,7 +70,7 @@ class AuthService {
             .toRequestBody("application/json".toMediaType())
 
         val request = Request.Builder()
-            .url("$baseUrl/register")
+            .url("$baseUrl/api/auth/register")
             .post(requestBody)
             .build()
 
