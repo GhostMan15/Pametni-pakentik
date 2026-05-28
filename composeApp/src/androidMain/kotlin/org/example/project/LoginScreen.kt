@@ -34,6 +34,7 @@ fun LoginScreen(
     var confirmPassword by remember { mutableStateOf("") }
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf("") }
+    var successMessage by remember { mutableStateOf("") }
     var showPassword by remember { mutableStateOf(false) }
     var showConfirmPassword by remember { mutableStateOf(false) }
 
@@ -206,6 +207,22 @@ fun LoginScreen(
                             Text(
                                 text = errorMessage,
                                 color = Color(0xFFFCA5A5),
+                                fontSize = 14.sp,
+                                modifier = Modifier.padding(12.dp)
+                            )
+                        }
+                    }
+
+                    if (successMessage.isNotEmpty()) {
+                        Spacer(Modifier.height(16.dp))
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFF1E3A2F))
+                        ) {
+                            Text(
+                                text = successMessage,
+                                color = Color(0xFF4ADE80),
                                 fontSize = 14.sp,
                                 modifier = Modifier.padding(12.dp)
                             )
