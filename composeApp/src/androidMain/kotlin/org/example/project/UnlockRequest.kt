@@ -32,10 +32,10 @@ fun posljiZahtevoZaOdklep(mailboxId: String, deviceId: String, trenutniUserId: S
         unlockMethod = "Aplikacija"
     )
 
-    CoroutineScope(Dispatchers.IO).launch { // Priporočljivo uporabiti IO za mrežne klice
+    CoroutineScope(Dispatchers.IO).launch {
         try {
             Log.d("TEST_ODKLEP", "Ktor pošilja POST na: http://10.10.2.157:5000/api/mailboxes/$mailboxId/unlock")
-            // POPRAVEK: Port spremenjen na 5000 in dodan dinamični mailboxId v URL
+
             val response = httpClient.post("http://10.10.2.157:5000/api/mailboxes/$mailboxId/unlock") {
                 contentType(ContentType.Application.Json)
                 setBody<UnlockRequest>(zahteva)
