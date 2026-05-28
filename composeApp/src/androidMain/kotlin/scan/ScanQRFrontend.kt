@@ -46,6 +46,7 @@ import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.common.InputImage
 
 import org.example.project.Direct4MeService
+import org.example.project.SessionManager
 import org.example.project.SuccessfulOpeningPopUp
 import org.example.project.TokenHandler
 import org.example.project.posljiZahtevoZaOdklep
@@ -58,8 +59,9 @@ import java.util.concurrent.Executors
 @Composable
 fun QRMainScreen(
     hasPermission: Boolean,
-    userId: String = "trenutni_user_id"
+    userId: String
 ) {
+
     val direct4MeService = remember { Direct4MeService() }
     var statusMessage by remember { mutableStateOf("") }
 
@@ -74,6 +76,9 @@ fun QRMainScreen(
     val activity = context as ComponentActivity
     var scannedBoxId by remember { mutableStateOf<Int?>(null) }
 
+    val trenutniUserId = remember(userId) {
+        if (userId.isNotBlank()) userId else (SessionManager.getUserId(context) ?: "neznan_uporabnik")
+    }
 
 
 
@@ -246,9 +251,10 @@ fun QRMainScreen(
                         Log.d("TEST_ODKLEP", "Gumb Da pritisnjen! scannedBoxId je: $scannedBoxId")
                         scannedBoxId?.let { boxId ->
                             posljiZahtevoZaOdklep(
+                                context = context,
                                 mailboxId = boxId.toString(),
                                 deviceId = boxId.toString(),
-                                trenutniUserId = userId
+                                trenutniUserId = trenutniUserId
                             )
                         }
                     },

@@ -1,6 +1,7 @@
 package org.example.project
 
 import android.util.Log
+import androidx.compose.ui.platform.LocalContext
 import io.ktor.client.*
 import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.request.*
@@ -10,13 +11,15 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
-
+import android.content.Context
 @Serializable
 data class UnlockRequest(
     val deviceId: String,
     val userId: String,
     val unlockMethod: String = "Aplikacija"
 )
+
+
 
 val httpClient = HttpClient {
     install(ContentNegotiation) {
@@ -25,12 +28,16 @@ val httpClient = HttpClient {
 }
 
 
-fun posljiZahtevoZaOdklep(mailboxId: String, deviceId: String, trenutniUserId: String) {
+fun posljiZahtevoZaOdklep(context: Context, mailboxId: String, deviceId: String, trenutniUserId: String) {
+
+    val token = SessionManager.getToken(context)
+
     val zahteva = UnlockRequest(
         deviceId = deviceId,
         userId = trenutniUserId,
-        unlockMethod = "Aplikacija"
+        unlockMethod = "Mobilna aplikacija"
     )
+
 
     CoroutineScope(Dispatchers.IO).launch {
         try {
@@ -38,7 +45,11 @@ fun posljiZahtevoZaOdklep(mailboxId: String, deviceId: String, trenutniUserId: S
 
             val response = httpClient.post("http://10.10.2.157:5000/api/mailboxes/$mailboxId/unlock") {
                 contentType(ContentType.Application.Json)
-                setBody<UnlockRequest>(zahteva)
+                if (!token.isNullTreeOrEmpty()) {
+                    header(HttpHeaders.Authorization, "Bearer $token")
+                }
+
+                setBody(zahteva)
             }
             Log.d("TEST_ODKLEP", "Klic zaključen! Status strežnika: ${response.status}")
             if (response.status == HttpStatusCode.OK) {
@@ -51,3 +62,5 @@ fun posljiZahtevoZaOdklep(mailboxId: String, deviceId: String, trenutniUserId: S
         }
     }
 }
+
+private fun String?.isNullTreeOrEmpty(): Boolean = this == null || this.trim().isEmpty()

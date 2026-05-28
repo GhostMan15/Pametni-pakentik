@@ -7,6 +7,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.tooling.preview.Preview
 import scan.QRMainScreen
 
@@ -22,13 +24,33 @@ class MainActivity : ComponentActivity() {
         permissionLauncher.launch(Manifest.permission.CAMERA)
 
         setContent {
-            QRMainScreen(true)
+            AppNavigation(true)
         }
+    }
+}
+
+@Composable
+fun AppNavigation(hasPermission: Boolean) {
+    val isLoggedIn = remember { mutableStateOf(false) }
+    val loggedInUser = remember { mutableStateOf("") }
+
+    if (isLoggedIn.value) {
+        QRMainScreen(hasPermission, loggedInUser.value)
+    } else {
+        LoginScreen(
+            onLoginSuccess = { email ->
+                loggedInUser.value = email
+                isLoggedIn.value = true
+            },
+            onNavigateToQR = {
+                isLoggedIn.value = true
+            }
+        )
     }
 }
 
 @Preview
 @Composable
 fun AppAndroidPreview() {
-    QRMainScreen(true)
+    AppNavigation(true)
 }
