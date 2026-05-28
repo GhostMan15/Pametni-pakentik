@@ -1,5 +1,6 @@
 package org.example.project
 
+import android.util.Log
 import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -10,7 +11,7 @@ class AuthService {
     private val client = OkHttpClient()
     private val baseUrl = "http://10.10.2.157:5000"
 
-    fun login(email: String, password: String, onResult: (Boolean, String) -> Unit) {
+    fun login(email: String, password: String, onResult: (Boolean, String, String) -> Unit) {
         val json = JSONObject().apply {
             put("email", email)
             put("password", password)
@@ -26,7 +27,7 @@ class AuthService {
 
         client.newCall(request).enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) {
-                onResult(false, "Napaka pri povezavi: ${e.message}")
+                onResult(false, "Napaka pri povezavi: ${e.message}", "")
             }
 
             override fun onResponse(call: Call, response: Response) {
@@ -35,14 +36,20 @@ class AuthService {
                     try {
                         val jsonResponse = JSONObject(body)
                         val token = jsonResponse.optString("token", "")
-                        val userId = jsonResponse.optString("userId", "")
+
+                        val userObject = jsonResponse.optJSONObject("user")
+
+                        val userId = userObject?.optString("_id", "") ?: ""
+                        Log.d("AUTH_DEBUG", "Celoten odgovor backenda: $body")
+
+                        Log.d("AUTH_DEBUG", "Prebrani userId je: $userId")
                         if (token.isNotEmpty()) {
-                            onResult(true, token)
+                            onResult(true, token, userId)
                         } else {
-                            onResult(false, "Napaka pri prijavi")
+                            onResult(false, "Napaka pri prijavi", "")
                         }
                     } catch (e: Exception) {
-                        onResult(false, "Napaka pri branju odgovora: ${e.message}")
+                        onResult(false, "Napaka pri branju odgovora: ${e.message}", "")
                     }
                 } else {
                     val errorMessage = body?.let {
@@ -52,7 +59,7 @@ class AuthService {
                             "Napaka pri prijavi"
                         }
                     } ?: "Napaka pri prijavi"
-                    onResult(false, errorMessage)
+                    onResult(false, errorMessage, "")
                 }
             }
         })
