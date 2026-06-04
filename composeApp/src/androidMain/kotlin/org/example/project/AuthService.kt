@@ -1,10 +1,12 @@
 package org.example.project
 
+import android.graphics.Bitmap
 import android.util.Log
 import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
+import java.io.File
 import java.io.IOException
 
 class AuthService {
@@ -65,11 +67,12 @@ class AuthService {
         })
     }
 
-    fun register(name: String, email: String, password: String, onResult: (Boolean, String) -> Unit) {
+    fun register(name: String, email: String, password: String, imageFile: File, onResult: (Boolean, String) -> Unit) {
         val json = JSONObject().apply {
             put("name", name)
             put("email", email)
             put("password", password)
+            put("faceImage", imageFile)
             put("role", "user")
         }
 
