@@ -1,5 +1,11 @@
 package org.example.project
 
+import android.Manifest
+import android.content.Context
+import android.graphics.Bitmap
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -17,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
+import java.io.File
 
 @Composable
 fun LoginScreen(
@@ -26,7 +33,7 @@ fun LoginScreen(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val authService = remember { AuthService() }
-    
+
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -37,6 +44,33 @@ fun LoginScreen(
     var successMessage by remember { mutableStateOf("") }
     var showPassword by remember { mutableStateOf(false) }
     var showConfirmPassword by remember { mutableStateOf(false) }
+    //Za shranjevanje slik
+
+
+    var capturedBitmap by remember { mutableStateOf<Bitmap?>(null) }
+
+    val permissionLauncher =
+        rememberLauncherForActivityResult(
+            contract =
+                ActivityResultContracts.RequestPermission()
+        ) { granted ->
+
+            if (!granted) {
+                errorMessage =
+                    "Dovoljenje za kamero je potrebno"
+            }
+        }
+
+    val cameraLauncher =
+        rememberLauncherForActivityResult(
+            contract =
+                ActivityResultContracts.TakePicturePreview()
+        ) { bitmap ->
+
+            if (bitmap != null) {
+                capturedBitmap = bitmap
+            }
+        }
 
     Box(
         modifier = Modifier
@@ -104,7 +138,7 @@ fun LoginScreen(
 
                         Spacer(Modifier.height(16.dp))
                     }
-
+                    // Email
                     OutlinedTextField(
                         value = email,
                         onValueChange = { email = it },
@@ -126,7 +160,7 @@ fun LoginScreen(
                     )
 
                     Spacer(Modifier.height(16.dp))
-
+                    //Password
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
@@ -166,7 +200,7 @@ fun LoginScreen(
                         OutlinedTextField(
                             value = confirmPassword,
                             onValueChange = { confirmPassword = it },
-                            label = { Text("Potvrdi geslo", color = Color.LightGray) },
+                            label = { Text("Potrdi geslo", color = Color.LightGray) },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(56.dp),
@@ -194,8 +228,29 @@ fun LoginScreen(
                                     Text(if (showConfirmPassword) "Skrij" else "Pokaži", fontSize = 12.sp)
                                 }
                             }
+
                         )
+                        // CAMERA BUTTON
+
+                        Button(
+                            onClick = {
+                                permissionLauncher.launch(Manifest.permission.CAMERA)
+                                cameraLauncher.launch(null)
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0EA5E9))
+                        ) {
+
+                            Text("Posnemi obraz")
+                        }
+
+                        Spacer(Modifier.height(10.dp))
+
+                        if (capturedBitmap != null) {
+                            Text(text = "Slika uspešno zajeta", color = Color.Green)
+                        }
                     }
+
 
                     if (errorMessage.isNotEmpty()) {
                         Spacer(Modifier.height(16.dp))
@@ -243,9 +298,15 @@ fun LoginScreen(
                                     errorMessage = "Gesli se ne ujemata"
                                     return@Button
                                 }
+
+                                if (capturedBitmap == null) {
+                                    errorMessage = "Posneti moraš obraz"
+                                    return@Button
+                                }
+                                val imageFile = bitmapToFile(context, capturedBitmap!!)
                                 isLoading = true
                                 scope.launch {
-                                    authService.register(name, email, password) { success, message ->
+                                    authService.register(name, email, password, imageFile) { success, message ->
                                         isLoading = false
                                         if (success) {
                                             onLoginSuccess(email)
@@ -307,6 +368,7 @@ fun LoginScreen(
                             email = ""
                             password = ""
                             confirmPassword = ""
+                            capturedBitmap = null
                         }
                     ) {
                         Text(
@@ -319,4 +381,26 @@ fun LoginScreen(
             }
         }
     }
+}
+fun bitmapToFile(
+    context: Context,
+    bitmap: Bitmap
+): File {
+
+    val file =
+        File(
+            context.cacheDir,
+            "face.jpg"
+        )
+
+    file.outputStream().use {
+
+        bitmap.compress(
+            Bitmap.CompressFormat.JPEG,
+            100,
+            it
+        )
+    }
+
+    return file
 }
