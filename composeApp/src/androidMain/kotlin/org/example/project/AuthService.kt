@@ -25,7 +25,7 @@ class AuthService {
             .build()
 
         val request = Request.Builder()
-            .url("$baseUrl/api/auth/login")
+            .url("$baseUrl/api/auth/face-login")
             .post(requestBody)
             .build()
 

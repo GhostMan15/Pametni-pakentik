@@ -58,7 +58,6 @@ object TokenHandler {
         wavFile: File,
         //pocaka do konca predvajanja in vpr če se je paketnik odprl al ne
         onFinished: (()->Unit)?= null) {
-        println("Trying to play: ${wavFile.absolutePath}")
         val mediaPlayer = MediaPlayer()
         try {
             mediaPlayer.setDataSource(wavFile.absolutePath)
