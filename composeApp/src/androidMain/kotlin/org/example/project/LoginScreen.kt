@@ -44,22 +44,11 @@ fun LoginScreen(
     var successMessage by remember { mutableStateOf("") }
     var showPassword by remember { mutableStateOf(false) }
     var showConfirmPassword by remember { mutableStateOf(false) }
+    var pendingLoginAfterCapture by remember { mutableStateOf(false) }
     //Za shranjevanje slik
 
 
     var capturedBitmap by remember { mutableStateOf<Bitmap?>(null) }
-
-    val permissionLauncher =
-        rememberLauncherForActivityResult(
-            contract =
-                ActivityResultContracts.RequestPermission()
-        ) { granted ->
-
-            if (!granted) {
-                errorMessage =
-                    "Dovoljenje za kamero je potrebno"
-            }
-        }
 
     val cameraLauncher =
         rememberLauncherForActivityResult(
@@ -69,6 +58,45 @@ fun LoginScreen(
 
             if (bitmap != null) {
                 capturedBitmap = bitmap
+                if (pendingLoginAfterCapture) {
+                    pendingLoginAfterCapture = false
+                    val imageFile = bitmapToFile(
+                        context,
+                        bitmap,
+                        email.substringBefore("@").ifBlank { "login" }
+                    )
+                    scope.launch {
+                        authService.login(email, password, imageFile) { success, token, userId ->
+                            isLoading = false
+                            if (success) {
+                                SessionManager.saveSession(context, token, userId)
+                                onLoginSuccess(userId)
+                            } else {
+                                errorMessage = token
+                            }
+                        }
+                    }
+                }
+            } else if (pendingLoginAfterCapture) {
+                pendingLoginAfterCapture = false
+                isLoading = false
+                errorMessage = "Za prijavo moraš posneti obraz"
+            }
+        }
+
+    val permissionLauncher =
+        rememberLauncherForActivityResult(
+            contract =
+                ActivityResultContracts.RequestPermission()
+        ) { granted ->
+
+            if (granted) {
+                cameraLauncher.launch(null)
+            } else {
+                errorMessage =
+                    "Dovoljenje za kamero je potrebno"
+                pendingLoginAfterCapture = false
+                isLoading = false
             }
         }
 
@@ -235,7 +263,6 @@ fun LoginScreen(
                         Button(
                             onClick = {
                                 permissionLauncher.launch(Manifest.permission.CAMERA)
-                                cameraLauncher.launch(null)
                             },
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0EA5E9))
@@ -303,7 +330,7 @@ fun LoginScreen(
                                     errorMessage = "Posneti moraš obraz"
                                     return@Button
                                 }
-                                val imageFile = bitmapToFile(context, capturedBitmap!!)
+                                val imageFile = bitmapToFile(context, capturedBitmap!!, name)
                                 isLoading = true
                                 scope.launch {
                                     authService.register(name, email, password, imageFile) { success, message ->
@@ -320,18 +347,10 @@ fun LoginScreen(
                                     errorMessage = "Vsa polja so obavezna"
                                     return@Button
                                 }
+                                capturedBitmap = null
+                                pendingLoginAfterCapture = true
                                 isLoading = true
-                                scope.launch {
-                                    authService.login(email, password) { success, token, userId ->
-                                        isLoading = false
-                                        if (success) {
-                                            SessionManager.saveSession(context, token, userId)
-                                            onLoginSuccess(userId)
-                                        } else {
-                                            errorMessage = token
-                                        }
-                                    }
-                                }
+                                permissionLauncher.launch(Manifest.permission.CAMERA)
                             }
                         },
                         enabled = !isLoading,
@@ -384,13 +403,23 @@ fun LoginScreen(
 }
 fun bitmapToFile(
     context: Context,
-    bitmap: Bitmap
+    bitmap: Bitmap,
+    userName: String
 ): File {
+    val safeUserName = userName
+        .trim()
+        .replace(Regex("[^A-Za-z0-9._-]"), "_")
+        .ifEmpty { "unknown_user" }
+
+    val userUploadsDir = File(context.filesDir, "uploads/$safeUserName")
+    if (!userUploadsDir.exists()) {
+        userUploadsDir.mkdirs()
+    }
 
     val file =
         File(
-            context.cacheDir,
-            "face.jpg"
+            userUploadsDir,
+            "face_${System.currentTimeMillis()}.jpg"
         )
 
     file.outputStream().use {
