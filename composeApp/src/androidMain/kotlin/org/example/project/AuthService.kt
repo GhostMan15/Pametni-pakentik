@@ -3,25 +3,29 @@ package org.example.project
 import android.util.Log
 import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.RequestBody.Companion.asRequestBody
 import org.json.JSONObject
+import java.io.File
 import java.io.IOException
 
 class AuthService {
     private val client = OkHttpClient()
-    private val baseUrl = "http://10.10.2.157:5000"
+    private val baseUrl = "http://192.168.1.223:5000"
 
-    fun login(email: String, password: String, onResult: (Boolean, String, String) -> Unit) {
-        val json = JSONObject().apply {
-            put("email", email)
-            put("password", password)
-        }
-
-        val requestBody = json.toString()
-            .toRequestBody("application/json".toMediaType())
+    fun login(email: String, password: String, imageFile: File, onResult: (Boolean, String, String) -> Unit) {
+        val requestBody = MultipartBody.Builder()
+            .setType(MultipartBody.FORM)
+            .addFormDataPart("email", email)
+            .addFormDataPart("password", password)
+            .addFormDataPart(
+                "faceImage",
+                imageFile.name,
+                imageFile.asRequestBody("image/jpeg".toMediaType())
+            )
+            .build()
 
         val request = Request.Builder()
-            .url("$baseUrl/api/auth/login")
+            .url("$baseUrl/api/auth/face-login")
             .post(requestBody)
             .build()
 
@@ -65,16 +69,20 @@ class AuthService {
         })
     }
 
-    fun register(name: String, email: String, password: String, onResult: (Boolean, String) -> Unit) {
-        val json = JSONObject().apply {
-            put("name", name)
-            put("email", email)
-            put("password", password)
-            put("role", "user")
-        }
+    fun register(name: String, email: String, password: String, imageFile: File, onResult: (Boolean, String) -> Unit) {
+        val requestBody = MultipartBody.Builder()
+            .setType(MultipartBody.FORM)
+            .addFormDataPart("name", name)
+            .addFormDataPart("email", email)
+            .addFormDataPart("password", password)
+            .addFormDataPart("role", "family")
+            .addFormDataPart(
+                "faceImage",
+                imageFile.name,
+                imageFile.asRequestBody("image/jpeg".toMediaType())
+            )
+            .build()
 
-        val requestBody = json.toString()
-            .toRequestBody("application/json".toMediaType())
 
         val request = Request.Builder()
             .url("$baseUrl/api/auth/register")
