@@ -39,11 +39,12 @@ fun posljiZahtevoZaOdklep(context: Context, mailboxId: String, deviceId: String,
     )
 
 
+
     CoroutineScope(Dispatchers.IO).launch {
         try {
-            Log.d("TEST_ODKLEP", "Ktor pošilja POST na: http://10.10.2.157:5000/api/mailboxes/$mailboxId/unlock")
+            Log.d("TEST_ODKLEP", "Ktor pošilja POST na: http://192.168.1.15:5000/api/mailboxes/$mailboxId/unlock")
 
-            val response = httpClient.post("http://10.10.2.157:5000/api/mailboxes/$mailboxId/unlock") {
+            val response = httpClient.post("http://192.168.1.15:5000/api/mailboxes/$mailboxId/unlock") {
                 contentType(ContentType.Application.Json)
                 if (!token.isNullTreeOrEmpty()) {
                     header(HttpHeaders.Authorization, "Bearer $token")

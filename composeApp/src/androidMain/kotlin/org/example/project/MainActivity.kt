@@ -1,3 +1,4 @@
+// MainActivity.kt – CELOTNA POSODOBLJENA VERZIJA
 package org.example.project
 
 import android.Manifest
@@ -33,19 +34,33 @@ class MainActivity : ComponentActivity() {
 fun AppNavigation(hasPermission: Boolean) {
     val isLoggedIn = remember { mutableStateOf(false) }
     val loggedInUser = remember { mutableStateOf("") }
+    val showHistory = remember { mutableStateOf(false) }   // ── NOVO
 
-    if (isLoggedIn.value) {
-        QRMainScreen(hasPermission, loggedInUser.value)
-    } else {
-        LoginScreen(
-            onLoginSuccess = { email ->
-                loggedInUser.value = email
-                isLoggedIn.value = true
-            },
-            onNavigateToQR = {
-                isLoggedIn.value = true
-            }
-        )
+    when {
+        showHistory.value -> {
+            // ── NOVO: ekran z zgodovino ──────────────────────────────────────
+            HistoryScreen(
+                onBack = { showHistory.value = false }
+            )
+        }
+        isLoggedIn.value -> {
+            QRMainScreen(
+                hasPermission = hasPermission,
+                userId = loggedInUser.value,
+                onNavigateToHistory = { showHistory.value = true }   // ── NOVO
+            )
+        }
+        else -> {
+            LoginScreen(
+                onLoginSuccess = { email ->
+                    loggedInUser.value = email
+                    isLoggedIn.value = true
+                },
+                onNavigateToQR = {
+                    isLoggedIn.value = true
+                }
+            )
+        }
     }
 }
 
