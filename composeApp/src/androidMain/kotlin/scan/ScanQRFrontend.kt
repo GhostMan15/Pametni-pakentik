@@ -1,4 +1,4 @@
-
+// ScanQRFrontend.kt – CELOTNA POSODOBLJENA VERZIJA
 package scan
 
 import android.content.Intent
@@ -45,7 +45,12 @@ import androidx.core.content.ContextCompat
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.common.InputImage
 
+import kotlinx.coroutines.CoroutineScope        // ── NOVO
+import kotlinx.coroutines.Dispatchers            // ── NOVO
+import kotlinx.coroutines.launch                 // ── NOVO
+
 import org.example.project.Direct4MeService
+import org.example.project.OpeningLogRepository  // ── NOVO
 import org.example.project.SessionManager
 import org.example.project.SuccessfulOpeningPopUp
 import org.example.project.TokenHandler
@@ -59,7 +64,8 @@ import java.util.concurrent.Executors
 @Composable
 fun QRMainScreen(
     hasPermission: Boolean,
-    userId: String
+    userId: String,
+    onNavigateToHistory: () -> Unit = {}   // ── NOVO: callback za navigacijo
 ) {
 
     val direct4MeService = remember { Direct4MeService() }
@@ -72,7 +78,6 @@ fun QRMainScreen(
     var showPopup by remember { mutableStateOf(false) }
     var popupResponse by remember { mutableStateOf("") }
     var wavFile by remember { mutableStateOf<File?>(null) }
-    //DE se sound in popup ui izavjata na istem threadu
     val activity = context as ComponentActivity
     var scannedBoxId by remember { mutableStateOf<Int?>(null) }
 
@@ -80,7 +85,7 @@ fun QRMainScreen(
         if (userId.isNotBlank()) userId else (SessionManager.getUserId(context) ?: "neznan_uporabnik")
     }
 
-
+    val logRepo = remember { OpeningLogRepository(context) }   // ── NOVO
 
 
     Box(
@@ -120,8 +125,6 @@ fun QRMainScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
 
-
-
                     Spacer(Modifier.height(16.dp))
 
                     Text(
@@ -152,6 +155,27 @@ fun QRMainScreen(
                         )
                     }
 
+                    Spacer(Modifier.height(12.dp))
+
+                    // ── NOVO: gumb za zgodovino ──────────────────────────────
+                    OutlinedButton(
+                        onClick = onNavigateToHistory,
+                        shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = Color(0xFF06B6D4)
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                    ) {
+                        Text(
+                            "Zgodovina odpiranj",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                    // ── /NOVO ────────────────────────────────────────────────
+
                     Spacer(Modifier.height(24.dp))
 
                     Card(
@@ -180,7 +204,6 @@ fun QRMainScreen(
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Medium,
                                 modifier = Modifier.clickable {
-
                                     if (result.startsWith("http")) {
                                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(result))
                                         context.startActivity(intent)
@@ -198,22 +221,31 @@ fun QRMainScreen(
                                 result = qr
                                 scanning = false
                                 val boxId = extractBoxIdFromUrl(result)
-                                if (boxId == null){
+                                if (boxId == null) {
                                     statusMessage = "Neveljaven QR"
                                     return@CameraPreview
                                 }
                                 scannedBoxId = boxId
-                                statusMessage = "Odpiranje paketmoata: $boxId"
+                                statusMessage = "Odpiranje paketnika: $boxId"
 
-                                direct4MeService.openBox(boxId){response ->
-                                    if(response == null){
+                                direct4MeService.openBox(boxId) { response ->
+                                    if (response == null) {
                                         statusMessage = "Error"
+                                        // ── NOVO: shrani neuspešen log ───────
+                                        CoroutineScope(Dispatchers.IO).launch {
+                                            logRepo.saveLog(
+                                                boxId = boxId,
+                                                userId = trenutniUserId,
+                                                status = "neuspesno"
+                                            )
+                                        }
+                                        // ── /NOVO ────────────────────────────
                                         return@openBox
                                     }
                                     val file = TokenHandler.handleTokenResponse(response, context)
                                     wavFile = file
-                                    if(file != null){
-                                        TokenHandler.playWav(file){
+                                    if (file != null) {
+                                        TokenHandler.playWav(file) {
                                             activity.runOnUiThread {
                                                 showPopup = true
                                                 popupResponse = "Ali se je paketnik odprl?"
@@ -244,10 +276,19 @@ fun QRMainScreen(
                 }
             }
             if (showPopup) {
-                Log.d("Response","DIALOG SHOULD BE DISPLAYED")
+                Log.d("Response", "DIALOG SHOULD BE DISPLAYED")
                 SuccessfulOpeningPopUp(
                     onConfirmation = {
                         showPopup = false
+                        // ── NOVO: shrani USPEŠEN log ─────────────────────────
+                        CoroutineScope(Dispatchers.IO).launch {
+                            logRepo.saveLog(
+                                boxId = scannedBoxId ?: -1,
+                                userId = trenutniUserId,
+                                status = "uspesno"
+                            )
+                        }
+                        // ── /NOVO ─────────────────────────────────────────────
                         Log.d("TEST_ODKLEP", "Gumb Da pritisnjen! scannedBoxId je: $scannedBoxId")
                         scannedBoxId?.let { boxId ->
                             posljiZahtevoZaOdklep(
@@ -260,11 +301,17 @@ fun QRMainScreen(
                     },
                     response = popupResponse,
                     onDismissRequest = {
-
                         showPopup = false
-
-                        //Ce je odgovor ne ponovno predvaja zvok na istem thredu
-                        wavFile?.let {file ->
+                        // ── NOVO: shrani NEUSPEŠEN log ───────────────────────
+                        CoroutineScope(Dispatchers.IO).launch {
+                            logRepo.saveLog(
+                                boxId = scannedBoxId ?: -1,
+                                userId = trenutniUserId,
+                                status = "neuspesno"
+                            )
+                        }
+                        // ── /NOVO ─────────────────────────────────────────────
+                        wavFile?.let { file ->
                             TokenHandler.playWav(file) {
                                 activity.runOnUiThread {
                                     showPopup = true
@@ -272,7 +319,6 @@ fun QRMainScreen(
                             }
                         }
                     }
-
                 )
             }
         }
@@ -306,8 +352,7 @@ fun CameraPreview(
                 .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                 .build()
 
-
-            analysis.setAnalyzer(executor){ imageProxy ->
+            analysis.setAnalyzer(executor) { imageProxy ->
 
                 val mediaImage = imageProxy.image
 
@@ -341,18 +386,11 @@ fun CameraPreview(
 
 fun extractBoxIdFromUrl(url: String): Int? {
     return try {
-        // Razdelimo niz glede na poševnico "/"
         val parts = url.split("/")
-
-        // ID paketnika je v tem primeru na indexu 4,
-        // ker se HTTPS: šteje kot 0, prazen prostor po // kot 1 in 2...
-        // Najbolje je poiskati del, ki vsebuje 6 številk ali preprosto vzeti 4. element
         val rawId = parts[4]
-
-        // Pretvori v Int (avtomatsko odstrani vodilne ničle: "001955" -> 1955)
         rawId.toInt()
     } catch (e: Exception) {
         e.printStackTrace()
-        null // Če pride do napake pri branju, vrne null
+        null
     }
 }
