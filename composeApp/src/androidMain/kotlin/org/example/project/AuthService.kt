@@ -10,7 +10,7 @@ import java.io.IOException
 
 class AuthService {
     private val client = OkHttpClient()
-    private val baseUrl = "http://192.168.1.223:5000"
+    private val baseUrl = "http://192.168.1.15:5000"
 
     fun login(email: String, password: String, imageFile: File, onResult: (Boolean, String, String) -> Unit) {
         val requestBody = MultipartBody.Builder()
