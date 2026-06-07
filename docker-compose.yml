@@ -1,0 +1,8 @@
+services:
+  builder:
+    build: .
+    working_dir: /app
+    # Mount artifacts folder on host to retrieve built APKs
+    volumes:
+      - ./artifacts:/app/app/build/outputs/apk
+    command: ./gradlew assembleDebug --no-daemon
