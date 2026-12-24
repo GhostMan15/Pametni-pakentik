@@ -130,8 +130,10 @@ public class GA {
 
 
     private TSP.Tour tournamentSelection() {
-        // naključno izberi dva RAZLIČNA posameznika in vrni boljšega
-        return null;
+        int i = RandomUtils.nextInt(population.size());
+        int j = RandomUtils.nextInt(population.size() - 1);
+        TSP.Tour first = population.get(i), second = population.get(j);
+        return first.getDistance() < second.getDistance() ? first : second;
     }
 
 
