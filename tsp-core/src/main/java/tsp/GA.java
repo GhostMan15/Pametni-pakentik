@@ -36,7 +36,7 @@ public class GA {
             if (best == null || newTour.getDistance() < best.getDistance()) {
                 best = newTour.clone();
 
-                onBest.accept(best.clone());
+                if (onBest != null) onBest.accept(best.clone());
             }
         }
 
@@ -76,7 +76,7 @@ public class GA {
                 problem.evaluate(off);
                 if (off.getDistance() < best.getDistance()) {
                     best = off.clone();
-                    onBest.accept(best.clone());
+                    if (onBest != null) onBest.accept(best.clone());
                 }
             }
 
@@ -90,6 +90,7 @@ public class GA {
         TSP.City[] path = off.getPath();
         int i = RandomUtils.nextInt(path.length);
         int j = RandomUtils.nextInt(path.length - 1);
+        if (j >= i) j++; // dve različni mesti
         TSP.City tmp = path[i];
         off.setCity(i, path[j]);
         off.setCity(j, tmp);
@@ -97,7 +98,7 @@ public class GA {
     private TSP.Tour pmxChild(TSP problem, TSP.Tour donor, TSP.Tour other, int from, int to){
         TSP.City[] d = donor.getPath(), o = other.getPath();
         TSP.City[] mapping = new TSP.City[d.length + 1];
-        for(int i = from; i < to; i++){
+        for(int i = from; i <= to; i++){
             mapping[d[i].index] = o[i];
         }
         TSP.Tour child = problem.new Tour(d.length);
@@ -132,6 +133,7 @@ public class GA {
     private TSP.Tour tournamentSelection() {
         int i = RandomUtils.nextInt(population.size());
         int j = RandomUtils.nextInt(population.size() - 1);
+        if (j >= i) j++; // dva različna osebka
         TSP.Tour first = population.get(i), second = population.get(j);
         return first.getDistance() < second.getDistance() ? first : second;
     }

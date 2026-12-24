@@ -9,7 +9,7 @@ import java.util.Locale;
 
 public class TSPTest {
 
-    private static final String TEAM = "ImeEkipe"; // TODO ime ekipe brez šumnikov
+    private static final String TEAM = "Skatlarji";
 
     private static final String[] INSTANCES = {"bays29", "eil101", "a280", "pr1002", "dca1389"};
     private static final int[] CONTROL = {5752, 2062, 2808, 349403, 58163}; // kontrolni krog
