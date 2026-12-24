@@ -67,7 +67,7 @@ android {
 
     defaultConfig {
         applicationId = "org.example.project"
-        minSdk = 23
+        minSdk = 24
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
         versionName = "1.0"
