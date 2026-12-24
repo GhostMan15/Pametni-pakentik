@@ -23,7 +23,7 @@ public class GA {
         return execute(problem, null);
     }
 
-    public TSP.Tour execute(TSP problem,Consumer<TSP.Tour> onBest) {
+    public TSP.Tour execute(TSP problem, Consumer<TSP.Tour> onBest) {
         population = new ArrayList<>();
         offspring = new ArrayList<>();
         TSP.Tour best = null;
@@ -33,7 +33,7 @@ public class GA {
             TSP.Tour newTour = problem.generateTour();
             problem.evaluate(newTour);
             population.add(newTour);
-            if(best == null || newTour.getDistance() < best.getDistance()){
+            if (best == null || newTour.getDistance() < best.getDistance()) {
                 best = newTour.clone();
 
                 onBest.accept(best.clone());
@@ -53,7 +53,7 @@ public class GA {
 
 
                 if (RandomUtils.nextDouble() < cr) {
-                    TSP.Tour[] children = pmx(parent1, parent2);
+                    TSP.Tour[] children = pmx(problem, parent1, parent2);
                     offspring.add(children[0]);
                     if (offspring.size() < popSize) {
                         offspring.add(children[1]);
@@ -92,13 +92,42 @@ public class GA {
         int j = RandomUtils.nextInt(path.length - 1);
         TSP.City tmp = path[i];
         off.setCity(i, path[j]);
-        off.setCity(j,tmp);
+        off.setCity(j, tmp);
+    }
+    private TSP.Tour pmxChild(TSP problem, TSP.Tour donor, TSP.Tour other, int from, int to){
+        TSP.City[] d = donor.getPath(), o = other.getPath();
+        TSP.City[] mapping = new TSP.City[d.length + 1];
+        for(int i = from; i < to; i++){
+            mapping[d[i].index] = o[i];
+        }
+        TSP.Tour child = problem.new Tour(d.length);
+        for(int i = 0; i < d.length; i++){
+            TSP.City city = d[i];
+            if(i < from || i > to){
+                city = o[i];
+                while (mapping[city.index] != null){
+                    city = mapping[city.index];
+                }
+            }
+            child.setCity(i,city);
+        }
+        return child;
     }
 
-    private TSP.Tour[] pmx(TSP.Tour parent1, TSP.Tour parent2) {
-        //izvedi pmx križanje, da ustvariš dva potomca
-        return null;
+    private TSP.Tour[] pmx(TSP problem, TSP.Tour parent1, TSP.Tour parent2) {
+        int length = parent1.getPath().length;
+        int a = RandomUtils.nextInt(length);
+        int b = RandomUtils.nextInt(length);
+        int from = Math.min(a, b), to = Math.max(a, b);
+
+
+        return new TSP.Tour[]{
+                pmxChild(problem,parent1,parent2,from,to),
+                pmxChild(problem,parent2,parent1,from,to)
+        };
     }
+
+
 
     private TSP.Tour tournamentSelection() {
         // naključno izberi dva RAZLIČNA posameznika in vrni boljšega
