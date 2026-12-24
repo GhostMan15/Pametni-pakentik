@@ -71,7 +71,7 @@ public class GA {
                     swapMutation(offspring.get(i));
                 }
             }
-
+            //overdnotimo samo tiste, ki so se spremenili (mutirani in križani potomci)
             for (TSP.Tour off : offspring) {
                 problem.evaluate(off);
                 if (off.getDistance() < best.getDistance()) {
@@ -80,9 +80,6 @@ public class GA {
                 }
             }
 
-
-            //implementacijo lahko naredimo bolj učinkovito tako, da overdnotimo samo tiste, ki so se spremenili (mutirani in križani potomci)
-
             population = new ArrayList<>(offspring);
             offspring.clear();
         }
@@ -90,7 +87,12 @@ public class GA {
     }
 
     private void swapMutation(TSP.Tour off) {
-        //izvedi mutacijo
+        TSP.City[] path = off.getPath();
+        int i = RandomUtils.nextInt(path.length);
+        int j = RandomUtils.nextInt(path.length - 1);
+        TSP.City tmp = path[i];
+        off.setCity(i, path[j]);
+        off.setCity(j,tmp);
     }
 
     private TSP.Tour[] pmx(TSP.Tour parent1, TSP.Tour parent2) {
