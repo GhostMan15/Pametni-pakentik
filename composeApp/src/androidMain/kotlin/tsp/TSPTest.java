@@ -1,6 +1,4 @@
-import Utility.RandomUtils;
-import algorithms.GA;
-import problems.TSP;
+import tsp.*;
 
 public class TSPTest {
 

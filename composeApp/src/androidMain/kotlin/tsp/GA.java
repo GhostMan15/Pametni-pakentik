@@ -1,7 +1,5 @@
 package tsp;
 
-import Utility.RandomUtils;
-import problems.TSP;
 
 import java.util.ArrayList;
 
