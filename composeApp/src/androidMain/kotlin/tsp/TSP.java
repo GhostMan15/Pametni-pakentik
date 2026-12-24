@@ -117,8 +117,18 @@ public class TSP {
     }
 
     public Tour generateTour() {
-        //TODO generate random tour, use RandomUtils
-        return null;
+        Tour tour = new Tour(numberOfCities - 1);
+        City[] path = tour.getPath();
+        for(int i = 0; i < path.length; i++){
+            path[i] = cities.get(i+1);
+        }
+        for (int i = path.length - 1; i > 0; i--){
+            int j = RandomUtils.nextInt(i + 1);
+            City tmp = path[i];
+            path[i] = path[j];
+            path[j] = tmp;
+        }
+        return tour;
     }
 
     private void loadData(String path) {
