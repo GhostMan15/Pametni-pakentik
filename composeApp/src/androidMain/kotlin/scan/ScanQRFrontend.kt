@@ -81,6 +81,7 @@ fun QRMainScreen(
     val activity = context as ComponentActivity
     var scannedBoxId by remember { mutableStateOf<Int?>(null) }
 
+
     val trenutniUserId = remember(userId) {
         if (userId.isNotBlank()) userId else (SessionManager.getUserId(context) ?: "neznan_uporabnik")
     }

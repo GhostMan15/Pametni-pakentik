@@ -36,6 +36,10 @@ kotlin {
             implementation(libs.androidx.camera.camera2)
             implementation(libs.androidx.camera.lifecycle)
             implementation(libs.androidx.camera.view)
+
+
+            //GA algortihm
+            implementation(project(":tsp-core"))
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)
@@ -67,7 +71,7 @@ android {
 
     defaultConfig {
         applicationId = "org.example.project"
-        minSdk = 23
+        minSdk = 24
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
         versionName = "1.0"
