@@ -57,6 +57,7 @@ public class TSP {
             path[index] = city;
             distance = Double.MAX_VALUE;
         }
+
     }
 
     String name;
@@ -68,32 +69,48 @@ public class TSP {
     int numberOfEvaluations, maxEvaluations;
 
 
+    public TSP(String path) {
+        loadData(path);
+        numberOfEvaluations = 0;
+        this.maxEvaluations = 1000 * numberOfCities;
+    }
+    //MAtrika razdalj / casov med postanki
+    public TSP(double[][] matrix, int maxEvaluations){
+        weights = matrix;
+        numberOfCities = matrix.length;
+        distanceType = DistanceType.WEIGHTED;
+        for(int i = 0; i < numberOfCities; i++){
+            cities.add(newCity(i,0,0));
+        }
+        start = cities.get(0);
+        this.maxEvaluations = maxEvaluations;
+
+    }
     public TSP(String path, int maxEvaluations) {
         loadData(path);
         numberOfEvaluations = 0;
         this.maxEvaluations = maxEvaluations;
     }
-
     public void evaluate(Tour tour) {
+        City[] path = tour.getPath();
+        City previous = start;
         double distance = 0;
-        distance += calculateDistance(start, tour.getPath()[0]);
-        for (int index = 0; index < numberOfCities; index++) {
-            if (index + 1 < numberOfCities)
-                distance += calculateDistance(tour.getPath()[index], tour.getPath()[index + 1]);
-            else
-                distance += calculateDistance(tour.getPath()[index], start);
+        for (City city: path) {
+          distance += calculateDistance(previous,city);
+          previous = city;
         }
+        distance += calculateDistance(previous, start);
         tour.setDistance(distance);
         numberOfEvaluations++;
     }
 
     private double calculateDistance(City from, City to) {
-        //TODO implement
         switch (distanceType) {
             case EUCLIDEAN:
-                return 0;
+                double dx = from.x - to.x, dy = from.y -to.y;
+                return Math.round(Math.sqrt(dx*dx + dy*dy));
             case WEIGHTED:
-                return 0;
+                return weights[from.index][to.index];
             default:
                 return Double.MAX_VALUE;
         }
@@ -135,5 +152,12 @@ public class TSP {
 
     public int getNumberOfEvaluations() {
         return numberOfEvaluations;
+    }
+    private City newCity(int index, double x, double y) {
+        City city = new City();
+        city.index = index;
+        city.x = x;
+        city.y = y;
+        return city;
     }
 }
