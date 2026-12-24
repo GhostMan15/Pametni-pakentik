@@ -1,8 +1,6 @@
 package tsp;
 
-import java.io.BufferedReader;
-import java.io.InputStream;
-import java.io.InputStreamReader;
+import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -132,36 +130,80 @@ public class TSP {
     }
 
     private void loadData(String path) {
-        //TODO set starting city, which is always at index 0
-
         InputStream inputStream = TSP.class.getClassLoader().getResourceAsStream(path);
-        if(inputStream == null) {
-            System.err.println("File "+path+" not found!");
-            return;
+        if (inputStream == null) {
+            throw new IllegalArgumentException("File " + path + " not found!");
         }
 
-        List<String> lines = new ArrayList<>();
-        try(BufferedReader br = new BufferedReader(new InputStreamReader(inputStream))) {
-
-            String line = br.readLine();
-            while (line != null) {
-                lines.add(line);
-               line = br.readLine();
+        List<String> tokens = new ArrayList<>();
+        String type = "", format = "";
+        try (BufferedReader br = new BufferedReader(new InputStreamReader(inputStream))) {
+            String section = "";
+            String line;
+            while ((line = br.readLine()) != null) {
+                line = line.trim();
+                if (line.isEmpty()) continue;
+                if (line.equals("EOF")) break;
+                if (Character.isLetter(line.charAt(0))) {
+                    String[] kv = line.split(":", 2);
+                    String key = kv[0].trim();
+                    String value = kv.length > 1 ? kv[1].trim() : "";
+                    section = key;
+                    if (key.equals("NAME")) name = value;
+                    else if (key.equals("DIMENSION")) numberOfCities = Integer.parseInt(value);
+                    else if (key.equals("EDGE_WEIGHT_TYPE")) type = value;
+                    else if (key.equals("EDGE_WEIGHT_FORMAT")) format = value;
+                } else if (section.equals("NODE_COORD_SECTION") || section.equals("EDGE_WEIGHT_SECTION")) {
+                    for (String token : line.split("\\s+")) tokens.add(token);
+                }
             }
-
-        } catch (Exception e) {
-            e.printStackTrace();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
-        System.out.println(lines);
-        //TODO parse data
-    }
 
+        if (type.equals("EUC_2D")) {
+            for (int i = 0; i < numberOfCities; i++) {
+                cities.add(newCity(i, Double.parseDouble(tokens.get(3 * i + 1)),
+                        Double.parseDouble(tokens.get(3 * i + 2))));
+            }
+        } else if (type.equals("EXPLICIT") && format.equals("FULL_MATRIX")) {
+            distanceType = DistanceType.WEIGHTED;
+            weights = new double[numberOfCities][numberOfCities];
+            for (int i = 0; i < numberOfCities; i++) {
+                for (int j = 0; j < numberOfCities; j++) {
+                    weights[i][j] = Double.parseDouble(tokens.get(i * numberOfCities + j));
+                }
+                cities.add(newCity(i, 0, 0));
+            }
+        } else {
+            throw new IllegalArgumentException("Unsupported format: " + type + " " + format);
+        }
+        start = cities.get(0); // izhodišče je vedno na indeksu 0
+    }
     public int getMaxEvaluations() {
         return maxEvaluations;
     }
 
     public int getNumberOfEvaluations() {
         return numberOfEvaluations;
+    }
+    public double getControlDistance() {
+        double distance = 0;
+        for (int i = 0; i < numberOfCities; i++) {
+            distance += calculateDistance(cities.get(i), cities.get((i + 1) % numberOfCities));
+        }
+        return distance;
+    }
+
+
+
+    /** Vrstni red obiskov: začne in konča se pri izhodišču (indeksi od 0). */
+    public int[] getVisitOrder(Tour tour) {
+        int[] order = new int[numberOfCities + 1];
+        order[0] = start.index;
+        for (int i = 0; i < tour.getPath().length; i++) order[i + 1] = tour.getPath()[i].index;
+        order[numberOfCities] = start.index;
+        return order;
     }
     private City newCity(int index, double x, double y) {
         City city = new City();

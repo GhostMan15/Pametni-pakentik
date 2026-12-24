@@ -4,7 +4,7 @@ import java.util.Random;
 
 public class RandomUtils {
 
-    private RandomUtils() {
+    private RandomUtils()  {
     }
 
     private static long seed = 123;
