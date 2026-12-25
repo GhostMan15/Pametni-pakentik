@@ -55,17 +55,19 @@ import org.example.project.SessionManager
 import org.example.project.SuccessfulOpeningPopUp
 import org.example.project.TokenHandler
 import org.example.project.posljiZahtevoZaOdklep
+import androidx.compose.ui.tooling.preview.Preview
 
 import java.io.*
 import java.util.concurrent.Executors
 
 
-@ComposePreview
+
 @Composable
 fun QRMainScreen(
     hasPermission: Boolean,
     userId: String,
-    onNavigateToHistory: () -> Unit = {}   // ── NOVO: callback za navigacijo
+    onNavigateToHistory: () -> Unit = {},
+    onNavigateToPlanner: () -> Unit = {} //funkcija za prikaz nacrtovanja poti
 ) {
 
     val direct4MeService = remember { Direct4MeService() }
@@ -78,7 +80,7 @@ fun QRMainScreen(
     var showPopup by remember { mutableStateOf(false) }
     var popupResponse by remember { mutableStateOf("") }
     var wavFile by remember { mutableStateOf<File?>(null) }
-    val activity = context as ComponentActivity
+    val activity = context as? ComponentActivity
     var scannedBoxId by remember { mutableStateOf<Int?>(null) }
 
 
@@ -175,7 +177,25 @@ fun QRMainScreen(
                             fontWeight = FontWeight.Medium
                         )
                     }
-                    // ── /NOVO ────────────────────────────────────────────────
+                    // nov gumb za planner
+                    Spacer(Modifier.height(12.dp))
+
+                    OutlinedButton(
+                        onClick = onNavigateToPlanner,
+                        shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = Color(0xFF06B6D4)
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                    ) {
+                        Text(
+                            "Načrtuj pot",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
 
                     Spacer(Modifier.height(24.dp))
 
@@ -247,7 +267,7 @@ fun QRMainScreen(
                                     wavFile = file
                                     if (file != null) {
                                         TokenHandler.playWav(file) {
-                                            activity.runOnUiThread {
+                                            activity?.runOnUiThread {
                                                 showPopup = true
                                                 popupResponse = "Ali se je paketnik odprl?"
                                             }
@@ -314,7 +334,7 @@ fun QRMainScreen(
                         // ── /NOVO ─────────────────────────────────────────────
                         wavFile?.let { file ->
                             TokenHandler.playWav(file) {
-                                activity.runOnUiThread {
+                                activity?.runOnUiThread {
                                     showPopup = true
                                 }
                             }
@@ -394,4 +414,18 @@ fun extractBoxIdFromUrl(url: String): Int? {
         e.printStackTrace()
         null
     }
+}
+
+@Preview(
+    showBackground = true,
+    showSystemUi = true
+)
+@Composable
+fun QRMainScreenPreview() {
+    QRMainScreen(
+        hasPermission = true,
+        userId = "testni_uporabnik",
+        onNavigateToHistory = {},
+        onNavigateToPlanner = {}
+    )
 }
