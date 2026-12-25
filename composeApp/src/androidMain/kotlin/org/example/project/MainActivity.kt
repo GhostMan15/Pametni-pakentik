@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.tooling.preview.Preview
 import scan.QRMainScreen
+import androidx.activity.compose.BackHandler
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -34,20 +35,34 @@ class MainActivity : ComponentActivity() {
 fun AppNavigation(hasPermission: Boolean) {
     val isLoggedIn = remember { mutableStateOf(false) }
     val loggedInUser = remember { mutableStateOf("") }
-    val showHistory = remember { mutableStateOf(false) }   // ── NOVO
+    val showHistory = remember { mutableStateOf(false) }
+    // Prikaz zaslona za načrtovanje poti
+    val showPlanner = remember { mutableStateOf(false) }
 
     when {
         showHistory.value -> {
-            // ── NOVO: ekran z zgodovino ──────────────────────────────────────
             HistoryScreen(
                 onBack = { showHistory.value = false }
+            )
+        }
+        //zaslon za načrtovanje poti
+        showPlanner.value -> {
+
+            //sistemski gumb za nazaj
+            BackHandler {
+                showPlanner.value = false
+            }
+
+            RoutePlannerScreen(
+                onBack = { showPlanner.value = false }
             )
         }
         isLoggedIn.value -> {
             QRMainScreen(
                 hasPermission = hasPermission,
                 userId = loggedInUser.value,
-                onNavigateToHistory = { showHistory.value = true }   // ── NOVO
+                onNavigateToHistory = { showHistory.value = true },
+                onNavigateToPlanner = { showPlanner.value = true }
             )
         }
         else -> {

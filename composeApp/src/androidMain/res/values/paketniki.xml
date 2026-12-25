@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="paketniki" translatable="false">
+        <item>Ajdovščina\nGoriška cesta 24, 5270</item>
+        <item>Benedikt\nČolnikov trg 9, 2234</item>
+        <item>Bled\nLjubljanska cesta 10, 4260</item>
+        <item>Bohinjska Bistrica\nTrg svobode 2 C, 4264</item>
+        <item>Borovnica\nMolkov trg 12, 1353</item>
+        <item>Bresternica\nObrobna ulica 1, 2354</item>
+        <item>Brezovica pri Ljubljani\nPodpeška cesta 20, 1351</item>
+        <item>Brežice\nUlica stare pravde 34, 8250</item>
+        <item>Celje\nKrekov trg 9, 3101</item>
+        <item>Črenšovci\nUlica Prekmurske čete 14, 9232</item>
+        <item>Črna na Koroškem\nCenter 16, 2393</item>
+        <item>Črnomelj\nKolodvorska cesta 30 A, 8340</item>
+        <item>Dob\nKrtina 144, 1233</item>
+        <item>Dobova\nUlica bratov Gerjovičev 52, 8257</item>
+        <item>Dravograd\nTrg 4. julija 1, 2370</item>
+        <item>Gorišnica\nGorišnica 79, 2272</item>
+        <item>Gornja Radgona\nCesta na Stadion 1, 9250</item>
+        <item>Gornji Grad\nPodsmrečje 20, 3342</item>
+        <item>Gornji Grad\nAttemsov trg 8, 3342</item>
+        <item>Grosuplje\nPartizanska cesta 7, 1290</item>
+        <item>Idrija\nVodnikova ulica 1, 5280</item>
+        <item>Ivančna Gorica\nPloščad Osvobodilne fronte 4, 1295</item>
+        <item>Ivanjkovci\nIvanjkovci 9 B, 2259</item>
+        <item>Izola/Isola\nCankarjev drevored 1, 6310</item>
+        <item>Jesenice\nCesta Cirila Tavčarja 8, 4271</item>
+        <item>Jesenice na Dolenjskem\nJesenice 9, 8261</item>
+        <item>Kamnica\nCesta v Rošpoh 18, 2351</item>
+        <item>Kamnik\nLjubljanska cesta 14 A, 1241</item>
+        <item>Kidričevo\nKopališka ulica 2, 2325</item>
+        <item>Kobilje\nKobilje 30, 9227</item>
+        <item>Kočevje\nLjubljanska cesta 23, 1330</item>
+        <item>Komenda\nGlavarjeva cesta 39, 1218</item>
+        <item>Koper\nKolodvorska cesta 9, 6104</item>
+        <item>Kranj\nDražgoška ulica 8, 4101</item>
+        <item>Kranj\nŠkofjeloška cesta 17, 4103</item>
+        <item>Kranj\nJezerska cesta 41, 4104</item>
+        <item>Kranj\nUlica Lojzeta Hrovata 2, 4105</item>
+        <item>Kranjska Gora\nBorovška cesta 92, 4280</item>
+        <item>Krško\nTrg Matije Gubca 1, 8271</item>
+        <item>Lenart v Slovenskih goricah\nPartizanska cesta 3, 2230</item>
+        <item>Lendava/Lendva\nTrg ljudske pravice 7, 9220</item>
+        <item>Lesce\nAlpska cesta 37 B, 4248</item>
+        <item>Ljubljana\nPoljanski nasip 30, 1104</item>
+        <item>Ljubljana\nPražakova ulica 3, 1106</item>
+        <item>Ljubljana\nZaloška cesta 57, 1110</item>
+        <item>Ljubljana\nDunajska cesta 141, 1113</item>
+        <item>Ljubljana\nRiharjeva ulica 38, 1115</item>
+        <item>Ljubljana\nVodnikova cesta 235, 1117</item>
+        <item>Ljubljana\nResljeva cesta 14, 1124</item>
+        <item>Ljubljana\nLetališka cesta 12, 1122</item>
+        <item>Ljubljana\nTacenska cesta 94, 1133</item>
+        <item>Ljubljana\nHrvaška ulica 8, 1122</item>
+        <item>Ljubljana\nOb železnici 22, 1110</item>
+        <item>Ljubljana\nHranilniška ulica 1, 1116</item>
+        <item>Ljubljana\nDunajska cesta 145, 1113</item>
+        <item>Ljubljana\nLitijska cesta 140, 1119</item>
+        <item>Ljubljana\nTehnološki park 22a, 1125</item>
+        <item>Ljubljana\nTržaška cesta 89, 1111</item>
+        <item>Ljubljana\nCesta dveh cesarjev 73, 1123</item>
+        <item>Ljubljana\nCesta dveh cesarjev 71, 1123</item>
+        <item>Ljubljana - Črnuče\nDunajska cesta 361, 1231</item>
+        <item>Ljubljana - Polje\nZadobrovška cesta 14, 1260</item>
+        <item>Ljubljana - Šentvid\nPrušnikova ulica 2, 1210</item>
+        <item>Makole\nMakole 37, 2321</item>
+        <item>Malečnik\nMalečnik 56, 2229</item>
+        <item>Maribor\nDominkuševa ulica 4, 2116</item>
+        <item>Maribor\nIstrska ulica 49, 2104</item>
+        <item>Maribor\nGosposvetska cesta 83, 2101</item>
+        <item>Maribor\nGosposvetska cesta 84, 2101</item>
+        <item>Maribor\nPohorska ulica 21a, 2115</item>
+        <item>Maribor\nPrvomajska ulica 35, 2105</item>
+        <item>Maribor\nRadvanjska cesta 63, 2103</item>
+        <item>Maribor\nRazlagova ulica 3, 2116</item>
+        <item>Maribor\nŠarhova ulica 53, 2106</item>
+        <item>Maribor\nŠarhova ulica 59 A, 2106</item>
+        <item>Maribor\nTyrševa ulica 23, 2101</item>
+        <item>Maribor\nUlica heroja Šlandra 15, 2116</item>
+        <item>Mengeš\nTrdinov trg 8 A, 1234</item>
+        <item>Metlika\nNaselje Borisa Kidriča 2, 8330</item>
+        <item>Mirna\nCesta na Fužine 3, 8233</item>
+        <item>Moravče\nVegova ulica 1, 1251</item>
+        <item>Mozirje\nSavinjska cesta 3, 3330</item>
+        <item>Murska Sobota\nTrg Zmage 6, 9101</item>
+        <item>Murska Sobota\nUlica Štefana Kovača 43, 9101</item>
+        <item>Muta\nGlavni trg 31, 2366</item>
+        <item>Naklo\nGlavna cesta 24, 4202</item>
+        <item>Nova Gorica\nKidričeva ulica 19, 5101</item>
+        <item>Nova Gorica\nIndustrijska cesta 9, 5102</item>
+        <item>Novo mesto\nUlica Slavka Gruma 7, 8102</item>
+        <item>Novo mesto\nNovi trg 7, 8105</item>
+        <item>Ormož\nPoštna ulica 2, 2270</item>
+        <item>Petrovci\nGornji Petrovci 40 E, 9203</item>
+        <item>Polzela\nMalteška cesta 38, 3313</item>
+        <item>Postojna\nUlica 1. maja 2 A, 6230</item>
+        <item>Preddvor\nŠiška 1, 4205</item>
+        <item>Prevalje\nTrg 32 A, 2391</item>
+        <item>Ptuj\nMariborska Cesta 19, 2251</item>
+        <item>Rače\nLjubljanska cesta 14, 2327</item>
+        <item>Radenci\nPanonska cesta 5, 9252</item>
+        <item>Ravne na Koroškem\nTrg svobode 19, 2390</item>
+        <item>Ribnica\nKolodvorska ulica 2, 1310</item>
+        <item>Selnica ob Dravi\nSlovenski trg 4, 2352</item>
+        <item>Sevnica\nTrg svobode 9, 8290</item>
+        <item>Sežana\nPartizanska cesta 48 A, 6210</item>
+        <item>Slovenj Gradec\nKidričeva ulica 3a, 2380</item>
+        <item>Spodnji Duplek\nCesta k Dravi 5, 2241</item>
+        <item>Šempeter pri Gorici\nVrtojbenska cesta 19 C, 5290</item>
+        <item>Šenčur\nGasilska cesta 2 A, 4208</item>
+        <item>Šentjernej\nPrvomajska cesta 3, 8310</item>
+        <item>Šentjur\nMestni trg 5a, 3230</item>
+        <item>Škofja Loka\nKapucinski trg 14, 4221</item>
+        <item>Šmarje pri Jelšah\nAškerčev trg 26, 3240</item>
+        <item>Tolmin\nTrg maršala Tita 10, 5220</item>
+        <item>Trbovlje\nTrg revolucije 27, 1420</item>
+        <item>Trbovlje\nTrg Franca Fakina 4, 1422</item>
+        <item>Trebnje\nGoliev trg 11, 8210</item>
+        <item>Tržič\nPredilniška cesta 10, 4290</item>
+        <item>Velenje\nKidričeva cesta 2a, 3320</item>
+        <item>Vrhnika\nPoštna ulica 2, 1360</item>
+        <item>Vrhnika\nTržaška cesta 32, 1360</item>
+        <item>Zagorje ob Savi\nCesta zmage 28, 1410</item>
+        <item>Zgornja Polskava\nMariborska ulica 26, 2314</item>
+        <item>Žalec\nUlica heroja Staneta 1, 3310</item>
+        <item>Železniki\nNa Kresu 1, 4228</item>
+        <item>Žiri\nTrg svobode 1, 4226</item>
+        <item>Žirovnica\nŽirovnica 4, 4274</item>
+    </string-array>
+</resources>

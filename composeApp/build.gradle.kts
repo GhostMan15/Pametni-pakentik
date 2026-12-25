@@ -40,6 +40,8 @@ kotlin {
 
             //GA algortihm
             implementation(project(":tsp-core"))
+            // prikaz seznama paketnikov
+            implementation("androidx.recyclerview:recyclerview:1.4.0")
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)
