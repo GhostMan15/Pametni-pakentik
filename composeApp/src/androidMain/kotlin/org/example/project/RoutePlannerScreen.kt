@@ -17,6 +17,8 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 
 @Composable
 fun RoutePlannerScreen(
@@ -28,6 +30,23 @@ fun RoutePlannerScreen(
 // privzeto so izbrani vsi paketniki
     val izbrani = remember {
         List(paketniki.size) { true }.toMutableStateList()
+    }
+    // adapter za prikaz paketnikov
+    val paketnikAdapter = remember {
+        PaketnikAdapter(paketniki, izbrani)
+    }
+
+// stevilo izbranih paketnikov
+    val steviloIzbranih = izbrani.count { it }
+    // shranjevanje nastavitev poti
+    val nastavitve = rememberSaveable {
+        mutableStateOf(NastavitvePoti())
+    }
+
+    // izbira ali odstranitev vseh paketnikov
+    fun nastaviIzbiro(izberi: Boolean) {
+        izbrani.fill(izberi)
+        paketnikAdapter.notifyItemRangeChanged(0, paketniki.size)
     }
     // ozadje zaslona
     Column(
@@ -78,9 +97,9 @@ fun RoutePlannerScreen(
         Spacer(Modifier.height(24.dp))
         //TODO
 
-        // stevilo izbranih paketnikov
+        /// stevilo izbranih paketnikov
         Text(
-            text = "Izbrani paketniki: ${izbrani.count { it }} / ${paketniki.size}",
+            text = "Izbrani paketniki: $steviloIzbranih / ${paketniki.size}",
             fontSize = 17.sp,
             fontWeight = FontWeight.Bold,
             color = Color(0xFF06B6D4)
@@ -88,21 +107,83 @@ fun RoutePlannerScreen(
 
         Spacer(Modifier.height(12.dp))
 
-// prikaz seznama paketnikov
-        AndroidView(
+// gumba za upravljanje izbire
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+
+            // izbira vseh paketnikov
+            Button(
+                onClick = { nastaviIzbiro(true) },
+                modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF06B6D4),
+                    contentColor = Color(0xFF0F172A)
+                )
+            ) {
+                Text(
+                    text = "Izberi vse",
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+
+            // odstranitev vseh izbir
+            OutlinedButton(
+                onClick = { nastaviIzbiro(false) },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(
+                    text = "Počisti izbor",
+                    color = Color(0xFF06B6D4),
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
+
+// kartica za prikaz paketnikov
+        Card(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
-            factory = { context ->
-                RecyclerView(context).apply {
-                    layoutManager = LinearLayoutManager(context)
-                    adapter = PaketnikAdapter(paketniki, izbrani)
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(
+                containerColor = Color(0xFF1E293B)
+            ),
+            elevation = CardDefaults.cardElevation(6.dp)
+        ) {
+
+            // prikaz seznama paketnikov
+            AndroidView(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(12.dp),
+                factory = { context ->
+                    RecyclerView(context).apply {
+                        layoutManager = LinearLayoutManager(context)
+                        adapter = paketnikAdapter
+                    }
                 }
-            }
+            )
+        }
+
+        Spacer(Modifier.height(16.dp))
+        // izbira poti in nastavitev algoritma
+        IzbiraPoti(
+            nastavitve = nastavitve.value,
+            obSpremembi = { nastavitve.value = it }
         )
-        // nastavitve genetskega algoritma
-        // izbira najkrajše ali najhitrejše poti
-        // gumb za izračun poti
+
+        Spacer(Modifier.height(12.dp))
+
+        GumbiZaIzracun(
+            paketniki = paketniki,
+            izbrani = izbrani,
+            nastavitve = nastavitve.value,
+            vir = TestniPodatki
+        )
     }
 }
 
