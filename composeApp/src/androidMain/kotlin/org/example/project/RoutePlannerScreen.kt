@@ -27,6 +27,9 @@ fun RoutePlannerScreen(
     // pridobivanje seznama paketnikov
     val paketniki = stringArrayResource(R.array.paketniki)
 
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val source = remember { VirIzDatotek(context) }
+
 // privzeto so izbrani vsi paketniki
     val izbrani = remember {
         List(paketniki.size) { true }.toMutableStateList()
@@ -182,7 +185,8 @@ fun RoutePlannerScreen(
             paketniki = paketniki,
             izbrani = izbrani,
             nastavitve = nastavitve.value,
-            vir = TestniPodatki
+            vir = source,
+            zemljevid = { order, modifier -> RouteMap(order, modifier) }
         )
     }
 }
