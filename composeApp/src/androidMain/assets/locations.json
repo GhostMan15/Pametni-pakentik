@@ -1,0 +1,884 @@
+[
+ {
+  "id": 0,
+  "kraj": "Ajdovščina",
+  "naslov": "Goriška cesta 24, 5270",
+  "lat": 45.887373,
+  "lon": 13.9030233
+ },
+ {
+  "id": 1,
+  "kraj": "Benedikt",
+  "naslov": "Čolnikov trg 9, 2234",
+  "lat": 46.6069862,
+  "lon": 15.8914419
+ },
+ {
+  "id": 2,
+  "kraj": "Bled",
+  "naslov": "Ljubljanska cesta 10, 4260",
+  "lat": 46.3673756,
+  "lon": 14.111165
+ },
+ {
+  "id": 3,
+  "kraj": "Bohinjska Bistrica",
+  "naslov": "Trg svobode 2 C, 4264",
+  "lat": 46.2722661,
+  "lon": 13.9529935
+ },
+ {
+  "id": 4,
+  "kraj": "Borovnica",
+  "naslov": "Molkov trg 12, 1353",
+  "lat": 45.9194863,
+  "lon": 14.3657132
+ },
+ {
+  "id": 5,
+  "kraj": "Bresternica",
+  "naslov": "Obrobna ulica 1, 2354",
+  "lat": 46.5671218,
+  "lon": 15.5783518
+ },
+ {
+  "id": 6,
+  "kraj": "Brezovica pri Ljubljani",
+  "naslov": "Podpeška cesta 20, 1351",
+  "lat": 46.0204445,
+  "lon": 14.4157124
+ },
+ {
+  "id": 7,
+  "kraj": "Brežice",
+  "naslov": "Ulica stare pravde 34, 8250",
+  "lat": 45.9048635,
+  "lon": 15.5933083
+ },
+ {
+  "id": 8,
+  "kraj": "Celje",
+  "naslov": "Krekov trg 9, 3101",
+  "lat": 46.22939,
+  "lon": 15.267324
+ },
+ {
+  "id": 9,
+  "kraj": "Črenšovci",
+  "naslov": "Ulica Prekmurske čete 14, 9232",
+  "lat": 46.5691978,
+  "lon": 16.2935864
+ },
+ {
+  "id": 10,
+  "kraj": "Črna na Koroškem",
+  "naslov": "Center 16, 2393",
+  "lat": 46.4708796,
+  "lon": 14.8504998
+ },
+ {
+  "id": 11,
+  "kraj": "Črnomelj",
+  "naslov": "Kolodvorska cesta 30 A, 8340",
+  "lat": 45.5747277,
+  "lon": 15.1904715
+ },
+ {
+  "id": 12,
+  "kraj": "Dob",
+  "naslov": "Krtina 144, 1233",
+  "lat": 46.1524706,
+  "lon": 14.6512476
+ },
+ {
+  "id": 13,
+  "kraj": "Dobova",
+  "naslov": "Ulica bratov Gerjovičev 52, 8257",
+  "lat": 45.895055,
+  "lon": 15.6600785
+ },
+ {
+  "id": 14,
+  "kraj": "Dravograd",
+  "naslov": "Trg 4. julija 1, 2370",
+  "lat": 46.5892544,
+  "lon": 15.0241287
+ },
+ {
+  "id": 15,
+  "kraj": "Gorišnica",
+  "naslov": "Gorišnica 79, 2272",
+  "lat": 46.4085536,
+  "lon": 16.0126793
+ },
+ {
+  "id": 16,
+  "kraj": "Gornja Radgona",
+  "naslov": "Cesta na Stadion 1, 9250",
+  "lat": 46.6750895,
+  "lon": 15.9940432
+ },
+ {
+  "id": 17,
+  "kraj": "Gornji Grad",
+  "naslov": "Podsmrečje 20, 3342",
+  "lat": 46.2935389,
+  "lon": 14.804586
+ },
+ {
+  "id": 18,
+  "kraj": "Gornji Grad",
+  "naslov": "Attemsov trg 8, 3342",
+  "lat": 46.295937,
+  "lon": 14.8048097
+ },
+ {
+  "id": 19,
+  "kraj": "Grosuplje",
+  "naslov": "Partizanska cesta 7, 1290",
+  "lat": 45.9562273,
+  "lon": 14.6580297
+ },
+ {
+  "id": 20,
+  "kraj": "Idrija",
+  "naslov": "Vodnikova ulica 1, 5280",
+  "lat": 46.001312,
+  "lon": 14.0261357
+ },
+ {
+  "id": 21,
+  "kraj": "Ivančna Gorica",
+  "naslov": "Ploščad Osvobodilne fronte 4, 1295",
+  "lat": 45.938342,
+  "lon": 14.805898
+ },
+ {
+  "id": 22,
+  "kraj": "Ivanjkovci",
+  "naslov": "Ivanjkovci 9 B, 2259",
+  "lat": 46.4623515,
+  "lon": 16.157242
+ },
+ {
+  "id": 23,
+  "kraj": "Izola/Isola",
+  "naslov": "Cankarjev drevored 1, 6310",
+  "lat": 45.5370229,
+  "lon": 13.6607187
+ },
+ {
+  "id": 24,
+  "kraj": "Jesenice",
+  "naslov": "Cesta Cirila Tavčarja 8, 4271",
+  "lat": 46.4395689,
+  "lon": 14.0431206
+ },
+ {
+  "id": 25,
+  "kraj": "Jesenice na Dolenjskem",
+  "naslov": "Jesenice 9, 8261",
+  "lat": 45.8595028,
+  "lon": 15.6895814
+ },
+ {
+  "id": 26,
+  "kraj": "Kamnica",
+  "naslov": "Cesta v Rošpoh 18, 2351",
+  "lat": 46.5724963,
+  "lon": 15.6119732
+ },
+ {
+  "id": 27,
+  "kraj": "Kamnik",
+  "naslov": "Ljubljanska cesta 14 A, 1241",
+  "lat": 46.2071865,
+  "lon": 14.5973052
+ },
+ {
+  "id": 28,
+  "kraj": "Kidričevo",
+  "naslov": "Kopališka ulica 2, 2325",
+  "lat": 46.4034285,
+  "lon": 15.7970277
+ },
+ {
+  "id": 29,
+  "kraj": "Kobilje",
+  "naslov": "Kobilje 30, 9227",
+  "lat": 46.6844725,
+  "lon": 16.3928914
+ },
+ {
+  "id": 30,
+  "kraj": "Kočevje",
+  "naslov": "Ljubljanska cesta 23, 1330",
+  "lat": 45.6418397,
+  "lon": 14.8562166
+ },
+ {
+  "id": 31,
+  "kraj": "Komenda",
+  "naslov": "Glavarjeva cesta 39, 1218",
+  "lat": 46.2027348,
+  "lon": 14.5416019
+ },
+ {
+  "id": 32,
+  "kraj": "Koper",
+  "naslov": "Kolodvorska cesta 9, 6104",
+  "lat": 45.540284,
+  "lon": 13.739026
+ },
+ {
+  "id": 33,
+  "kraj": "Kranj",
+  "naslov": "Dražgoška ulica 8, 4101",
+  "lat": 46.2485445,
+  "lon": 14.3565601
+ },
+ {
+  "id": 34,
+  "kraj": "Kranj",
+  "naslov": "Škofjeloška cesta 17, 4103",
+  "lat": 46.2310163,
+  "lon": 14.3462511
+ },
+ {
+  "id": 35,
+  "kraj": "Kranj",
+  "naslov": "Jezerska cesta 41, 4104",
+  "lat": 46.2470523,
+  "lon": 14.3689011
+ },
+ {
+  "id": 36,
+  "kraj": "Kranj",
+  "naslov": "Ulica Lojzeta Hrovata 2, 4105",
+  "lat": 46.2377755,
+  "lon": 14.3655738
+ },
+ {
+  "id": 37,
+  "kraj": "Kranjska Gora",
+  "naslov": "Borovška cesta 92, 4280",
+  "lat": 46.4849658,
+  "lon": 13.7818807
+ },
+ {
+  "id": 38,
+  "kraj": "Krško",
+  "naslov": "Trg Matije Gubca 1, 8271",
+  "lat": 45.957962,
+  "lon": 15.494348
+ },
+ {
+  "id": 39,
+  "kraj": "Lenart v Slovenskih goricah",
+  "naslov": "Partizanska cesta 3, 2230",
+  "lat": 46.5772472,
+  "lon": 15.8306307
+ },
+ {
+  "id": 40,
+  "kraj": "Lendava/Lendva",
+  "naslov": "Trg ljudske pravice 7, 9220",
+  "lat": 46.5617291,
+  "lon": 16.4549567
+ },
+ {
+  "id": 41,
+  "kraj": "Lesce",
+  "naslov": "Alpska cesta 37 B, 4248",
+  "lat": 46.3612772,
+  "lon": 14.1580546
+ },
+ {
+  "id": 42,
+  "kraj": "Ljubljana",
+  "naslov": "Poljanski nasip 30, 1104",
+  "lat": 46.050695,
+  "lon": 14.514995
+ },
+ {
+  "id": 43,
+  "kraj": "Ljubljana",
+  "naslov": "Pražakova ulica 3, 1106",
+  "lat": 46.056958,
+  "lon": 14.506682
+ },
+ {
+  "id": 44,
+  "kraj": "Ljubljana",
+  "naslov": "Zaloška cesta 57, 1110",
+  "lat": 46.0563369,
+  "lon": 14.5347145
+ },
+ {
+  "id": 45,
+  "kraj": "Ljubljana",
+  "naslov": "Dunajska cesta 141, 1113",
+  "lat": 46.0801127,
+  "lon": 14.5123182
+ },
+ {
+  "id": 46,
+  "kraj": "Ljubljana",
+  "naslov": "Riharjeva ulica 38, 1115",
+  "lat": 46.0389438,
+  "lon": 14.4993535
+ },
+ {
+  "id": 47,
+  "kraj": "Ljubljana",
+  "naslov": "Vodnikova cesta 235, 1117",
+  "lat": 46.0786089,
+  "lon": 14.4724589
+ },
+ {
+  "id": 48,
+  "kraj": "Ljubljana",
+  "naslov": "Resljeva cesta 14, 1124",
+  "lat": 46.0542376,
+  "lon": 14.5109359
+ },
+ {
+  "id": 49,
+  "kraj": "Ljubljana",
+  "naslov": "Letališka cesta 12, 1122",
+  "lat": 46.060719,
+  "lon": 14.54793
+ },
+ {
+  "id": 50,
+  "kraj": "Ljubljana",
+  "naslov": "Tacenska cesta 94, 1133",
+  "lat": 46.1133054,
+  "lon": 14.4622514
+ },
+ {
+  "id": 51,
+  "kraj": "Ljubljana",
+  "naslov": "Hrvaška ulica 8, 1122",
+  "lat": 46.067078,
+  "lon": 14.545086
+ },
+ {
+  "id": 52,
+  "kraj": "Ljubljana",
+  "naslov": "Ob železnici 22, 1110",
+  "lat": 46.0595297,
+  "lon": 14.5363739
+ },
+ {
+  "id": 53,
+  "kraj": "Ljubljana",
+  "naslov": "Hranilniška ulica 1, 1116",
+  "lat": 46.0642475,
+  "lon": 14.5066497
+ },
+ {
+  "id": 54,
+  "kraj": "Ljubljana",
+  "naslov": "Dunajska cesta 145, 1113",
+  "lat": 46.0804402,
+  "lon": 14.5125086
+ },
+ {
+  "id": 55,
+  "kraj": "Ljubljana",
+  "naslov": "Litijska cesta 140, 1119",
+  "lat": 46.0448563,
+  "lon": 14.5595798
+ },
+ {
+  "id": 56,
+  "kraj": "Ljubljana",
+  "naslov": "Tehnološki park 22a, 1125",
+  "lat": 46.0507193,
+  "lon": 14.4595568
+ },
+ {
+  "id": 57,
+  "kraj": "Ljubljana",
+  "naslov": "Tržaška cesta 89, 1111",
+  "lat": 46.0417776,
+  "lon": 14.477397
+ },
+ {
+  "id": 58,
+  "kraj": "Ljubljana",
+  "naslov": "Cesta dveh cesarjev 73, 1123",
+  "lat": 46.0288598,
+  "lon": 14.4785104
+ },
+ {
+  "id": 59,
+  "kraj": "Ljubljana",
+  "naslov": "Cesta dveh cesarjev 71, 1123",
+  "lat": 46.0291651,
+  "lon": 14.481816
+ },
+ {
+  "id": 60,
+  "kraj": "Ljubljana - Črnuče",
+  "naslov": "Dunajska cesta 361, 1231",
+  "lat": 46.1025028,
+  "lon": 14.5297614
+ },
+ {
+  "id": 61,
+  "kraj": "Ljubljana - Polje",
+  "naslov": "Zadobrovška cesta 14, 1260",
+  "lat": 46.0560801,
+  "lon": 14.5843374
+ },
+ {
+  "id": 62,
+  "kraj": "Ljubljana - Šentvid",
+  "naslov": "Prušnikova ulica 2, 1210",
+  "lat": 46.0903389,
+  "lon": 14.4725194
+ },
+ {
+  "id": 63,
+  "kraj": "Makole",
+  "naslov": "Makole 37, 2321",
+  "lat": 46.3173932,
+  "lon": 15.6667322
+ },
+ {
+  "id": 64,
+  "kraj": "Malečnik",
+  "naslov": "Malečnik 56, 2229",
+  "lat": 46.5555939,
+  "lon": 15.6934876
+ },
+ {
+  "id": 65,
+  "kraj": "Maribor",
+  "naslov": "Dominkuševa ulica 4, 2116",
+  "lat": 46.5634501,
+  "lon": 15.6566462
+ },
+ {
+  "id": 66,
+  "kraj": "Maribor",
+  "naslov": "Istrska ulica 49, 2104",
+  "lat": 46.5485063,
+  "lon": 15.6743287
+ },
+ {
+  "id": 67,
+  "kraj": "Maribor",
+  "naslov": "Gosposvetska cesta 83, 2101",
+  "lat": 46.5628753,
+  "lon": 15.6271889
+ },
+ {
+  "id": 68,
+  "kraj": "Maribor",
+  "naslov": "Gosposvetska cesta 84, 2101",
+  "lat": 46.562912,
+  "lon": 15.629442
+ },
+ {
+  "id": 69,
+  "kraj": "Maribor",
+  "naslov": "Pohorska ulica 21a, 2115",
+  "lat": 46.538429,
+  "lon": 15.604831
+ },
+ {
+  "id": 70,
+  "kraj": "Maribor",
+  "naslov": "Prvomajska ulica 35, 2105",
+  "lat": 46.5323996,
+  "lon": 15.6699547
+ },
+ {
+  "id": 71,
+  "kraj": "Maribor",
+  "naslov": "Radvanjska cesta 63, 2103",
+  "lat": 46.5426212,
+  "lon": 15.6314632
+ },
+ {
+  "id": 72,
+  "kraj": "Maribor",
+  "naslov": "Razlagova ulica 3, 2116",
+  "lat": 46.5622267,
+  "lon": 15.6506669
+ },
+ {
+  "id": 73,
+  "kraj": "Maribor",
+  "naslov": "Šarhova ulica 53, 2106",
+  "lat": 46.551051,
+  "lon": 15.6218246
+ },
+ {
+  "id": 74,
+  "kraj": "Maribor",
+  "naslov": "Šarhova ulica 59 A, 2106",
+  "lat": 46.551044,
+  "lon": 15.621285
+ },
+ {
+  "id": 75,
+  "kraj": "Maribor",
+  "naslov": "Tyrševa ulica 23, 2101",
+  "lat": 46.5636607,
+  "lon": 15.6462187
+ },
+ {
+  "id": 76,
+  "kraj": "Maribor",
+  "naslov": "Ulica heroja Šlandra 15, 2116",
+  "lat": 46.5587495,
+  "lon": 15.6540025
+ },
+ {
+  "id": 77,
+  "kraj": "Mengeš",
+  "naslov": "Trdinov trg 8 A, 1234",
+  "lat": 46.1628954,
+  "lon": 14.5684981
+ },
+ {
+  "id": 78,
+  "kraj": "Metlika",
+  "naslov": "Naselje Borisa Kidriča 2, 8330",
+  "lat": 45.6449339,
+  "lon": 15.3167663
+ },
+ {
+  "id": 79,
+  "kraj": "Mirna",
+  "naslov": "Cesta na Fužine 3, 8233",
+  "lat": 45.9525402,
+  "lon": 15.059982
+ },
+ {
+  "id": 80,
+  "kraj": "Moravče",
+  "naslov": "Vegova ulica 1, 1251",
+  "lat": 46.1354999,
+  "lon": 14.7447291
+ },
+ {
+  "id": 81,
+  "kraj": "Mozirje",
+  "naslov": "Savinjska cesta 3, 3330",
+  "lat": 46.338826,
+  "lon": 14.9602217
+ },
+ {
+  "id": 82,
+  "kraj": "Murska Sobota",
+  "naslov": "Trg Zmage 6, 9101",
+  "lat": 46.660881,
+  "lon": 16.163863
+ },
+ {
+  "id": 83,
+  "kraj": "Murska Sobota",
+  "naslov": "Ulica Štefana Kovača 43, 9101",
+  "lat": 46.6618325,
+  "lon": 16.1453404
+ },
+ {
+  "id": 84,
+  "kraj": "Muta",
+  "naslov": "Glavni trg 31, 2366",
+  "lat": 46.6100036,
+  "lon": 15.163351
+ },
+ {
+  "id": 85,
+  "kraj": "Naklo",
+  "naslov": "Glavna cesta 24, 4202",
+  "lat": 46.272954,
+  "lon": 14.3156025
+ },
+ {
+  "id": 86,
+  "kraj": "Nova Gorica",
+  "naslov": "Kidričeva ulica 19, 5101",
+  "lat": 45.9555289,
+  "lon": 13.6481202
+ },
+ {
+  "id": 87,
+  "kraj": "Nova Gorica",
+  "naslov": "Industrijska cesta 9, 5102",
+  "lat": 45.954273,
+  "lon": 13.673411
+ },
+ {
+  "id": 88,
+  "kraj": "Novo mesto",
+  "naslov": "Ulica Slavka Gruma 7, 8102",
+  "lat": 45.7988746,
+  "lon": 15.1550485
+ },
+ {
+  "id": 89,
+  "kraj": "Novo mesto",
+  "naslov": "Novi trg 7, 8105",
+  "lat": 45.804807,
+  "lon": 15.164331
+ },
+ {
+  "id": 90,
+  "kraj": "Ormož",
+  "naslov": "Poštna ulica 2, 2270",
+  "lat": 46.4080139,
+  "lon": 16.1487564
+ },
+ {
+  "id": 91,
+  "kraj": "Petrovci",
+  "naslov": "Gornji Petrovci 40 E, 9203",
+  "lat": 46.8030761,
+  "lon": 16.2176988
+ },
+ {
+  "id": 92,
+  "kraj": "Polzela",
+  "naslov": "Malteška cesta 38, 3313",
+  "lat": 46.2807025,
+  "lon": 15.0763585
+ },
+ {
+  "id": 93,
+  "kraj": "Postojna",
+  "naslov": "Ulica 1. maja 2 A, 6230",
+  "lat": 45.7742758,
+  "lon": 14.2138259
+ },
+ {
+  "id": 94,
+  "kraj": "Preddvor",
+  "naslov": "Šiška 1, 4205",
+  "lat": 46.3021696,
+  "lon": 14.4205164
+ },
+ {
+  "id": 95,
+  "kraj": "Prevalje",
+  "naslov": "Trg 32 A, 2391",
+  "lat": 46.5451154,
+  "lon": 14.9145406
+ },
+ {
+  "id": 96,
+  "kraj": "Ptuj",
+  "naslov": "Mariborska Cesta 19, 2251",
+  "lat": 46.4165807,
+  "lon": 15.8598787
+ },
+ {
+  "id": 97,
+  "kraj": "Rače",
+  "naslov": "Ljubljanska cesta 14, 2327",
+  "lat": 46.4534893,
+  "lon": 15.6747286
+ },
+ {
+  "id": 98,
+  "kraj": "Radenci",
+  "naslov": "Panonska cesta 5, 9252",
+  "lat": 46.6425706,
+  "lon": 16.0393217
+ },
+ {
+  "id": 99,
+  "kraj": "Ravne na Koroškem",
+  "naslov": "Trg svobode 19, 2390",
+  "lat": 46.5446127,
+  "lon": 14.9662542
+ },
+ {
+  "id": 100,
+  "kraj": "Ribnica",
+  "naslov": "Kolodvorska ulica 2, 1310",
+  "lat": 45.7403899,
+  "lon": 14.7272448
+ },
+ {
+  "id": 101,
+  "kraj": "Selnica ob Dravi",
+  "naslov": "Slovenski trg 4, 2352",
+  "lat": 46.5514964,
+  "lon": 15.4930451
+ },
+ {
+  "id": 102,
+  "kraj": "Sevnica",
+  "naslov": "Trg svobode 9, 8290",
+  "lat": 46.0097309,
+  "lon": 15.3029651
+ },
+ {
+  "id": 103,
+  "kraj": "Sežana",
+  "naslov": "Partizanska cesta 48 A, 6210",
+  "lat": 45.7075129,
+  "lon": 13.8684581
+ },
+ {
+  "id": 104,
+  "kraj": "Slovenj Gradec",
+  "naslov": "Kidričeva ulica 3a, 2380",
+  "lat": 46.5122991,
+  "lon": 15.0797784
+ },
+ {
+  "id": 105,
+  "kraj": "Spodnji Duplek",
+  "naslov": "Cesta k Dravi 5, 2241",
+  "lat": 46.5002456,
+  "lon": 15.7498882
+ },
+ {
+  "id": 106,
+  "kraj": "Šempeter pri Gorici",
+  "naslov": "Vrtojbenska cesta 19 C, 5290",
+  "lat": 45.9283509,
+  "lon": 13.6406201
+ },
+ {
+  "id": 107,
+  "kraj": "Šenčur",
+  "naslov": "Gasilska cesta 2 A, 4208",
+  "lat": 46.2423541,
+  "lon": 14.4190613
+ },
+ {
+  "id": 108,
+  "kraj": "Šentjernej",
+  "naslov": "Prvomajska cesta 3, 8310",
+  "lat": 45.8439284,
+  "lon": 15.3388847
+ },
+ {
+  "id": 109,
+  "kraj": "Šentjur",
+  "naslov": "Mestni trg 5a, 3230",
+  "lat": 46.216676,
+  "lon": 15.3946535
+ },
+ {
+  "id": 110,
+  "kraj": "Škofja Loka",
+  "naslov": "Kapucinski trg 14, 4221",
+  "lat": 46.1668402,
+  "lon": 14.3058679
+ },
+ {
+  "id": 111,
+  "kraj": "Šmarje pri Jelšah",
+  "naslov": "Aškerčev trg 26, 3240",
+  "lat": 46.2286611,
+  "lon": 15.5183823
+ },
+ {
+  "id": 112,
+  "kraj": "Tolmin",
+  "naslov": "Trg maršala Tita 10, 5220",
+  "lat": 46.1830947,
+  "lon": 13.7335296
+ },
+ {
+  "id": 113,
+  "kraj": "Trbovlje",
+  "naslov": "Trg revolucije 27, 1420",
+  "lat": 46.1481735,
+  "lon": 15.0419847
+ },
+ {
+  "id": 114,
+  "kraj": "Trbovlje",
+  "naslov": "Trg Franca Fakina 4, 1422",
+  "lat": 46.160447,
+  "lon": 15.0535463
+ },
+ {
+  "id": 115,
+  "kraj": "Trebnje",
+  "naslov": "Goliev trg 11, 8210",
+  "lat": 45.9076219,
+  "lon": 15.0073633
+ },
+ {
+  "id": 116,
+  "kraj": "Tržič",
+  "naslov": "Predilniška cesta 10, 4290",
+  "lat": 46.3615225,
+  "lon": 14.3072243
+ },
+ {
+  "id": 117,
+  "kraj": "Velenje",
+  "naslov": "Kidričeva cesta 2a, 3320",
+  "lat": 46.3604993,
+  "lon": 15.1192728
+ },
+ {
+  "id": 118,
+  "kraj": "Vrhnika",
+  "naslov": "Poštna ulica 2, 1360",
+  "lat": 45.9634638,
+  "lon": 14.2955425
+ },
+ {
+  "id": 119,
+  "kraj": "Vrhnika",
+  "naslov": "Tržaška cesta 32, 1360",
+  "lat": 45.9597102,
+  "lon": 14.2928066
+ },
+ {
+  "id": 120,
+  "kraj": "Zagorje ob Savi",
+  "naslov": "Cesta zmage 28, 1410",
+  "lat": 46.1305822,
+  "lon": 14.996338
+ },
+ {
+  "id": 121,
+  "kraj": "Zgornja Polskava",
+  "naslov": "Mariborska ulica 26, 2314",
+  "lat": 46.4263297,
+  "lon": 15.6112145
+ },
+ {
+  "id": 122,
+  "kraj": "Žalec",
+  "naslov": "Ulica heroja Staneta 1, 3310",
+  "lat": 46.2527363,
+  "lon": 15.1598418
+ },
+ {
+  "id": 123,
+  "kraj": "Železniki",
+  "naslov": "Na Kresu 1, 4228",
+  "lat": 46.2257656,
+  "lon": 14.1687844
+ },
+ {
+  "id": 124,
+  "kraj": "Žiri",
+  "naslov": "Trg svobode 1, 4226",
+  "lat": 46.0477897,
+  "lon": 14.1098848
+ },
+ {
+  "id": 125,
+  "kraj": "Žirovnica",
+  "naslov": "Žirovnica 4, 4274",
+  "lat": 46.404059,
+  "lon": 14.1358361
+ }
+]
