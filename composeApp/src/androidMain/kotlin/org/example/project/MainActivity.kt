@@ -1,4 +1,3 @@
-// MainActivity.kt – CELOTNA POSODOBLJENA VERZIJA
 package org.example.project
 
 import android.Manifest
@@ -25,8 +24,16 @@ class MainActivity : ComponentActivity() {
 
         permissionLauncher.launch(Manifest.permission.CAMERA)
 
-        setContent {
+        //ce bos rabu backend testirat odkomentiri ta prvi setConent pa zakomentiri ta spodnega al pa spremen screen
+
+        /*setContent {
             AppNavigation(true)
+        }*/
+        setContent {
+            // zacasni zagon zaslona za testiranje
+            RoutePlannerScreen(
+                onBack = { finish() }
+            )
         }
     }
 }
