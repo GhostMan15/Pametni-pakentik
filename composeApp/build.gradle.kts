@@ -42,6 +42,8 @@ kotlin {
             implementation(project(":tsp-core"))
             // prikaz seznama paketnikov
             implementation("androidx.recyclerview:recyclerview:1.4.0")
+            // prikaz zemljevida
+            implementation("org.maplibre.gl:android-sdk:13.5.4")
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)
