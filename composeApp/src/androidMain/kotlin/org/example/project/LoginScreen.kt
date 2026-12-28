@@ -3,433 +3,576 @@ package org.example.project
 import android.Manifest
 import android.content.Context
 import android.graphics.Bitmap
-import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.IOException
 
 @Composable
 fun LoginScreen(
     onLoginSuccess: (String) -> Unit,
     onNavigateToQR: () -> Unit
 ) {
-    val scope = rememberCoroutineScope()
+    ObrazecPrijave(false, onLoginSuccess)
+}
+
+@Composable
+private fun ObrazecPrijave(
+    registracija: Boolean,
+    onLoginSuccess: (String) -> Unit
+) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val authService = remember { AuthService() }
 
+    // stanje obrazca
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    var isRegistration by remember { mutableStateOf(false) }
     var confirmPassword by remember { mutableStateOf("") }
+    var isRegistration by remember { mutableStateOf(registracija) }
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf("") }
-    var successMessage by remember { mutableStateOf("") }
-    var showPassword by remember { mutableStateOf(false) }
-    var showConfirmPassword by remember { mutableStateOf(false) }
-    var pendingLoginAfterCapture by remember { mutableStateOf(false) }
-    //Za shranjevanje slik
-
-
     var capturedBitmap by remember { mutableStateOf<Bitmap?>(null) }
 
-    val cameraLauncher =
-        rememberLauncherForActivityResult(
-            contract =
-                ActivityResultContracts.TakePicturePreview()
-        ) { bitmap ->
+    // barve zaslona
+    val temna = Color(0xFF0F172A)
+    val kartica = Color(0xFF1E293B)
+    val turkizna = Color(0xFF06B6D4)
+    val svetla = Color(0xFF67E8F9)
 
-            if (bitmap != null) {
-                capturedBitmap = bitmap
-                if (pendingLoginAfterCapture) {
-                    pendingLoginAfterCapture = false
-                    val imageFile = bitmapToFile(
-                        context,
-                        bitmap,
-                        email.substringBefore("@").ifBlank { "login" }
-                    )
+    // prikaz napake
+    fun napaka(sporocilo: String) {
+        isLoading = false
+        errorMessage = sporocilo
+    }
+
+    // prijava ali registracija s fotografijo
+    fun poslji(bitmap: Bitmap) {
+        isLoading = true
+
+        val posta = email.trim()
+        val ime = name.trim()
+        val geslo = password
+        val novRacun = isRegistration
+
+        scope.launch {
+
+            // pretvorba fotografije v datoteko
+            val file = try {
+                withContext(Dispatchers.IO) {
+                    val mapa = if (novRacun)
+                        ime
+                    else
+                        posta.substringBefore("@")
+
+                    bitmapToFile(context, bitmap, mapa)
+                }
+            } catch (_: IOException) {
+                napaka("Fotografije ni bilo mogoče shraniti.")
+                return@launch
+            }
+
+            // registracija uporabnika
+            if (novRacun) {
+                authService.register(
+                    ime,
+                    posta,
+                    geslo,
+                    file
+                ) { success, message ->
+
                     scope.launch {
-                        authService.login(email, password, imageFile) { success, token, userId ->
-                            isLoading = false
-                            if (success) {
-                                SessionManager.saveSession(context, token, userId)
-                                onLoginSuccess(userId)
-                            } else {
-                                errorMessage = token
-                            }
+                        isLoading = false
+
+                        if (success) {
+                            onLoginSuccess(posta)
+                        } else {
+                            napaka(message)
                         }
                     }
                 }
-            } else if (pendingLoginAfterCapture) {
-                pendingLoginAfterCapture = false
-                isLoading = false
-                errorMessage = "Za prijavo moraš posneti obraz"
-            }
-        }
 
-    val permissionLauncher =
-        rememberLauncherForActivityResult(
-            contract =
-                ActivityResultContracts.RequestPermission()
-        ) { granted ->
-
-            if (granted) {
-                cameraLauncher.launch(null)
             } else {
-                errorMessage =
-                    "Dovoljenje za kamero je potrebno"
-                pendingLoginAfterCapture = false
-                isLoading = false
+
+                // prijava uporabnika
+                authService.login(
+                    posta,
+                    geslo,
+                    file
+                ) { success, token, userId ->
+
+                    scope.launch {
+                        isLoading = false
+
+                        if (success) {
+                            SessionManager.saveSession(
+                                context,
+                                token,
+                                userId
+                            )
+
+                            onLoginSuccess(userId)
+                        } else {
+                            napaka(token)
+                        }
+                    }
+                }
             }
         }
+    }
 
-    Box(
+    // zajem fotografije
+    val cameraLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.TakePicturePreview()
+    ) { bitmap ->
+
+        when {
+            bitmap == null -> {
+                napaka("Fotografija ni bila zajeta.")
+            }
+
+            isRegistration -> {
+                capturedBitmap = bitmap
+                isLoading = false
+            }
+
+            else -> {
+                poslji(bitmap)
+            }
+        }
+    }
+
+    // dovoljenje za uporabo kamere
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+
+        if (granted) {
+            try {
+                cameraLauncher.launch(null)
+            } catch (_: android.content.ActivityNotFoundException) {
+                napaka("Aplikacija za kamero ni na voljo.")
+            }
+        } else {
+            napaka("Za zajem obraza omogoči dostop do kamere.")
+        }
+    }
+
+    // odpiranje kamere
+    fun odpriKamero() {
+        errorMessage = ""
+        isLoading = true
+
+        permissionLauncher.launch(
+            Manifest.permission.CAMERA
+        )
+    }
+
+    // preverjanje vnesenih podatkov
+    fun potrdi() {
+        errorMessage = ""
+
+        val slika = capturedBitmap
+
+        when {
+            email.isBlank() || password.isEmpty() -> {
+                napaka("Izpolni vsa polja.")
+            }
+
+            !isRegistration -> {
+                odpriKamero()
+            }
+
+            name.isBlank() || confirmPassword.isEmpty() -> {
+                napaka("Izpolni vsa polja.")
+            }
+
+            password != confirmPassword -> {
+                napaka("Gesli se ne ujemata.")
+            }
+
+            slika == null -> {
+                napaka("Za registracijo najprej posnemi obraz.")
+            }
+
+            else -> {
+                poslji(slika)
+            }
+        }
+    }
+
+    // ozadje zaslona
+    Column(
         modifier = Modifier
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
                     listOf(
-                        Color(0xFF0F172A),
-                        Color(0xFF1E293B)
+                        temna,
+                        kartica
                     )
                 )
             )
+            .safeDrawingPadding()
+            .imePadding()
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+
+        // glavna kartica
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = kartica
+            ),
+            elevation = CardDefaults.cardElevation(12.dp)
         ) {
-            Card(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .wrapContentHeight(),
-                shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = Color(0xFF1E293B)
-                ),
-                elevation = CardDefaults.cardElevation(12.dp)
+                    .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(32.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+
+                // naslov
+                Text(
+                    text = if (isRegistration)
+                        "Registracija"
+                    else
+                        "Prijava",
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
+
+                // vnos imena pri registraciji
+                if (isRegistration) {
+                    PoljePrijave(
+                        napis = "Ime",
+                        vrednost = name,
+                        omogoceno = !isLoading
+                    ) {
+                        name = it
+                    }
+                }
+
+                // vnos elektronske poste
+                PoljePrijave(
+                    napis = "E-pošta",
+                    vrednost = email,
+                    omogoceno = !isLoading,
+                    tip = KeyboardType.Email
                 ) {
-                    Text(
-                        text = if (isRegistration) "Registracija" else "Prijava",
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
+                    email = it
+                }
 
-                    Spacer(Modifier.height(32.dp))
+                // vnos gesla
+                PoljePrijave(
+                    napis = "Geslo",
+                    vrednost = password,
+                    omogoceno = !isLoading,
+                    tip = KeyboardType.Password
+                ) {
+                    password = it
+                }
 
-                    if (isRegistration) {
-                        OutlinedTextField(
-                            value = name,
-                            onValueChange = { name = it },
-                            label = { Text("Ime", color = Color.LightGray) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(56.dp),
-                            singleLine = true,
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedTextColor = Color.White,
-                                unfocusedTextColor = Color.LightGray,
-                                focusedBorderColor = Color(0xFF06B6D4),
-                                unfocusedBorderColor = Color.LightGray,
-                                focusedLabelColor = Color(0xFF06B6D4),
-                                cursorColor = Color(0xFF06B6D4)
-                            ),
-                            shape = RoundedCornerShape(12.dp)
-                        )
+                // dodatna polja pri registraciji
+                if (isRegistration) {
 
-                        Spacer(Modifier.height(16.dp))
-                    }
-                    // Email
-                    OutlinedTextField(
-                        value = email,
-                        onValueChange = { email = it },
-                        label = { Text("Email", color = Color.LightGray) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                        singleLine = true,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.LightGray,
-                            focusedBorderColor = Color(0xFF06B6D4),
-                            unfocusedBorderColor = Color.LightGray,
-                            focusedLabelColor = Color(0xFF06B6D4),
-                            cursorColor = Color(0xFF06B6D4)
-                        ),
-                        shape = RoundedCornerShape(12.dp)
-                    )
-
-                    Spacer(Modifier.height(16.dp))
-                    //Password
-                    OutlinedTextField(
-                        value = password,
-                        onValueChange = { password = it },
-                        label = { Text("Geslo", color = Color.LightGray) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp),
-                        singleLine = true,
-                        visualTransformation = if (showPassword) 
-                            androidx.compose.ui.text.input.VisualTransformation.None 
-                        else 
-                            PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.LightGray,
-                            focusedBorderColor = Color(0xFF06B6D4),
-                            unfocusedBorderColor = Color.LightGray,
-                            focusedLabelColor = Color(0xFF06B6D4),
-                            cursorColor = Color(0xFF06B6D4)
-                        ),
-                        shape = RoundedCornerShape(12.dp),
-                        trailingIcon = {
-                            Button(
-                                onClick = { showPassword = !showPassword },
-                                modifier = Modifier.wrapContentWidth(),
-                                colors = ButtonDefaults.textButtonColors()
-                            ) {
-                                Text(if (showPassword) "Skrij" else "Pokaži", fontSize = 12.sp)
-                            }
-                        }
-                    )
-
-                    if (isRegistration) {
-                        Spacer(Modifier.height(16.dp))
-
-                        OutlinedTextField(
-                            value = confirmPassword,
-                            onValueChange = { confirmPassword = it },
-                            label = { Text("Potrdi geslo", color = Color.LightGray) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(56.dp),
-                            singleLine = true,
-                            visualTransformation = if (showConfirmPassword)
-                                androidx.compose.ui.text.input.VisualTransformation.None
-                            else
-                                PasswordVisualTransformation(),
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedTextColor = Color.White,
-                                unfocusedTextColor = Color.LightGray,
-                                focusedBorderColor = Color(0xFF06B6D4),
-                                unfocusedBorderColor = Color.LightGray,
-                                focusedLabelColor = Color(0xFF06B6D4),
-                                cursorColor = Color(0xFF06B6D4)
-                            ),
-                            shape = RoundedCornerShape(12.dp),
-                            trailingIcon = {
-                                Button(
-                                    onClick = { showConfirmPassword = !showConfirmPassword },
-                                    modifier = Modifier.wrapContentWidth(),
-                                    colors = ButtonDefaults.textButtonColors()
-                                ) {
-                                    Text(if (showConfirmPassword) "Skrij" else "Pokaži", fontSize = 12.sp)
-                                }
-                            }
-
-                        )
-                        // CAMERA BUTTON
-
-                        Button(
-                            onClick = {
-                                permissionLauncher.launch(Manifest.permission.CAMERA)
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0EA5E9))
-                        ) {
-
-                            Text("Posnemi obraz")
-                        }
-
-                        Spacer(Modifier.height(10.dp))
-
-                        if (capturedBitmap != null) {
-                            Text(text = "Slika uspešno zajeta", color = Color.Green)
-                        }
+                    PoljePrijave(
+                        napis = "Potrdi geslo",
+                        vrednost = confirmPassword,
+                        omogoceno = !isLoading,
+                        tip = KeyboardType.Password
+                    ) {
+                        confirmPassword = it
                     }
 
-
-                    if (errorMessage.isNotEmpty()) {
-                        Spacer(Modifier.height(16.dp))
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFF7F1D1D))
-                        ) {
-                            Text(
-                                text = errorMessage,
-                                color = Color(0xFFFCA5A5),
-                                fontSize = 14.sp,
-                                modifier = Modifier.padding(12.dp)
-                            )
-                        }
-                    }
-
-                    if (successMessage.isNotEmpty()) {
-                        Spacer(Modifier.height(16.dp))
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFF1E3A2F))
-                        ) {
-                            Text(
-                                text = successMessage,
-                                color = Color(0xFF4ADE80),
-                                fontSize = 14.sp,
-                                modifier = Modifier.padding(12.dp)
-                            )
-                        }
-                    }
-
-                    Spacer(Modifier.height(32.dp))
-
-                    Button(
+                    // gumb za zajem obraza
+                    OutlinedButton(
                         onClick = {
-                            errorMessage = ""
-                            if (isRegistration) {
-                                if (name.isEmpty() || email.isEmpty() || password.isEmpty() || confirmPassword.isEmpty()) {
-                                    errorMessage = "Vsa polja so obavezna"
-                                    return@Button
-                                }
-                                if (password != confirmPassword) {
-                                    errorMessage = "Gesli se ne ujemata"
-                                    return@Button
-                                }
-
-                                if (capturedBitmap == null) {
-                                    errorMessage = "Posneti moraš obraz"
-                                    return@Button
-                                }
-                                val imageFile = bitmapToFile(context, capturedBitmap!!, name)
-                                isLoading = true
-                                scope.launch {
-                                    authService.register(name, email, password, imageFile) { success, message ->
-                                        isLoading = false
-                                        if (success) {
-                                            onLoginSuccess(email)
-                                        } else {
-                                            errorMessage = message
-                                        }
-                                    }
-                                }
-                            } else {
-                                if (email.isEmpty() || password.isEmpty()) {
-                                    errorMessage = "Vsa polja so obavezna"
-                                    return@Button
-                                }
-                                capturedBitmap = null
-                                pendingLoginAfterCapture = true
-                                isLoading = true
-                                permissionLauncher.launch(Manifest.permission.CAMERA)
-                            }
+                            odpriKamero()
                         },
                         enabled = !isLoading,
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF06B6D4),
-                            contentColor = Color.White
-                        ),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(55.dp)
-                    ) {
-                        if (isLoading) {
-                            CircularProgressIndicator(
-                                color = Color.White,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        } else {
-                            Text(
-                                if (isRegistration) "Registriraj se" else "Prijavi se",
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                    }
-
-                    Spacer(Modifier.height(16.dp))
-
-                    TextButton(
-                        onClick = {
-                            isRegistration = !isRegistration
-                            errorMessage = ""
-                            name = ""
-                            email = ""
-                            password = ""
-                            confirmPassword = ""
-                            capturedBitmap = null
-                        }
+                            .heightIn(min = 48.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = svetla
+                        )
                     ) {
                         Text(
-                            if (isRegistration) "Že imaš račun? Prijavi se" else "Nemaš računa? Registriraj se",
-                            color = Color(0xFF06B6D4),
+                            text = if (capturedBitmap == null)
+                                "Posnemi obraz"
+                            else
+                                "Posnemi znova"
+                        )
+                    }
+
+                    // obvestilo o uspesnem zajemu
+                    if (capturedBitmap != null) {
+                        Text(
+                            text = "Fotografija je zajeta.",
+                            color = Color(0xFF86EFAC),
                             fontSize = 14.sp
                         )
                     }
+                }
+
+                // prikaz napake
+                if (errorMessage.isNotBlank()) {
+                    Text(
+                        text = errorMessage,
+                        color = Color(0xFFFDA4AF),
+                        fontSize = 14.sp,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(
+                                Color(0x26FB7185),
+                                RoundedCornerShape(12.dp)
+                            )
+                            .padding(12.dp)
+                    )
+                }
+
+                // glavni gumb za prijavo ali registracijo
+                Button(
+                    onClick = {
+                        potrdi()
+                    },
+                    enabled = !isLoading,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 55.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = turkizna,
+                        contentColor = temna
+                    )
+                ) {
+
+                    // prikaz nalaganja
+                    if (isLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(22.dp),
+                            color = svetla,
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Text(
+                            text = if (isRegistration)
+                                "Registriraj se"
+                            else
+                                "Prijavi se",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+
+                // preklop med prijavo in registracijo
+                TextButton(
+                    enabled = !isLoading,
+                    onClick = {
+                        isRegistration = !isRegistration
+
+                        name = ""
+                        email = ""
+                        password = ""
+                        confirmPassword = ""
+                        capturedBitmap = null
+                        errorMessage = ""
+                    }
+                ) {
+                    Text(
+                        text = if (isRegistration)
+                            "Že imaš račun? Prijavi se"
+                        else
+                            "Še nimaš računa? Registriraj se",
+                        color = svetla,
+                        fontSize = 14.sp
+                    )
                 }
             }
         }
     }
 }
+
+// skupen izgled vnosnih polj
+@Composable
+private fun PoljePrijave(
+    napis: String,
+    vrednost: String,
+    omogoceno: Boolean,
+    tip: KeyboardType = KeyboardType.Text,
+    obSpremembi: (String) -> Unit
+) {
+    val jeGeslo = tip == KeyboardType.Password
+
+    var vidno by remember {
+        mutableStateOf(false)
+    }
+
+    val poudarek = Color(0xFF67E8F9)
+
+    OutlinedTextField(
+        value = vrednost,
+        onValueChange = obSpremembi,
+        enabled = omogoceno,
+
+        label = {
+            Text(napis)
+        },
+
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+
+        keyboardOptions = KeyboardOptions(
+            keyboardType = tip
+        ),
+
+        // prikaz ali skrivanje gesla
+        visualTransformation = if (jeGeslo && !vidno)
+            PasswordVisualTransformation()
+        else
+            VisualTransformation.None,
+
+        // gumb za prikaz gesla
+        trailingIcon = if (jeGeslo) {
+            {
+                TextButton(
+                    onClick = {
+                        vidno = !vidno
+                    },
+                    enabled = omogoceno
+                ) {
+                    Text(
+                        text = if (vidno)
+                            "Skrij"
+                        else
+                            "Pokaži",
+                        color = poudarek,
+                        fontSize = 12.sp
+                    )
+                }
+            }
+        } else null,
+
+        shape = RoundedCornerShape(12.dp),
+
+        // barve vnosnega polja
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedTextColor = Color.White,
+            unfocusedTextColor = Color.White,
+            focusedBorderColor = poudarek,
+            unfocusedBorderColor = Color(0xFF64748B),
+            focusedLabelColor = poudarek,
+            unfocusedLabelColor = Color(0xFFCBD5E1),
+            cursorColor = poudarek
+        )
+    )
+}
+
+// shranjevanje fotografije
 fun bitmapToFile(
     context: Context,
     bitmap: Bitmap,
     userName: String
 ): File {
-    val safeUserName = userName
+
+    val safeName = userName
         .trim()
         .replace(Regex("[^A-Za-z0-9._-]"), "_")
+        .trim('.')
         .ifEmpty { "unknown_user" }
 
-    val userUploadsDir = File(context.filesDir, "uploads/$safeUserName")
-    if (!userUploadsDir.exists()) {
-        userUploadsDir.mkdirs()
+    val dir = File(
+        context.filesDir,
+        "uploads/$safeName"
+    )
+
+    // ustvarjanje mape za fotografije
+    if (!dir.isDirectory && !dir.mkdirs()) {
+        throw IOException(
+            "Mape ni bilo mogoče ustvariti."
+        )
     }
 
-    val file =
-        File(
-            userUploadsDir,
-            "face_${System.currentTimeMillis()}.jpg"
-        )
+    val file = File(
+        dir,
+        "face_${System.currentTimeMillis()}.jpg"
+    )
 
+    // pretvorba fotografije v format jpeg
     file.outputStream().use {
-
-        bitmap.compress(
-            Bitmap.CompressFormat.JPEG,
-            100,
-            it
-        )
+        if (!bitmap.compress(
+                Bitmap.CompressFormat.JPEG,
+                100,
+                it
+            )
+        ) {
+            throw IOException(
+                "Shranjevanje slike ni uspelo."
+            )
+        }
     }
 
     return file
+}
+
+// predogled prijave
+@Preview(
+    name = "Prijava",
+    showBackground = true,
+    showSystemUi = true
+)
+@Composable
+fun LoginScreenPreview() {
+    LoginScreen(
+        onLoginSuccess = {},
+        onNavigateToQR = {}
+    )
+}
+
+// predogled registracije
+@Preview(
+    name = "Registracija",
+    showBackground = true,
+    showSystemUi = true
+)
+@Composable
+fun RegistracijaPreview() {
+    ObrazecPrijave(
+        registracija = true,
+        onLoginSuccess = {}
+    )
 }
