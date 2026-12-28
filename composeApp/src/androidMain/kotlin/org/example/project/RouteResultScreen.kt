@@ -108,9 +108,12 @@ fun RouteResultScreen(
                     }
                     item {
                         if (!test && !racuna && zemljevid != null) {
-                            // zemljevid clana dva prejme tudi vrnitev na zacetek
+
                             zemljevid(rezultat.vrstniRed, Modifier.fillMaxWidth().height(300.dp))
-                        } else if (test || racuna) {
+                        } else if (!test && racuna) {
+                            // sprotni prikaz poti na zemljevidu
+                            SprotniZemljevid(rezultat.vrstniRed)
+                        } else if (test) {
                             ShemaObiskov(idji, rezultat.vrstniRed, test)
                         } else {
                             Text("Zemljevid še ni povezan.", color = rumena)
