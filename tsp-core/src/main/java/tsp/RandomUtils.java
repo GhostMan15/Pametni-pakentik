@@ -9,6 +9,14 @@ public class RandomUtils {
 
     private static long seed = 123;
     private static final Random random = new Random(seed);
+    // one generator per thread
+ /*   private static final ThreadLocal<Random> random = new ThreadLocal<Random>() {
+        @Override
+        protected Random initialValue() {
+            return new Random(seed);
+        }
+    };*/
+
 
     public static void setSeed(long seed) {
         RandomUtils.seed = seed;
