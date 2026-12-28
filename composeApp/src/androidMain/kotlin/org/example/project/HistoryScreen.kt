@@ -183,7 +183,7 @@ fun StatItem(label: String, value: String, color: Color = Color(0xFF4ADE80)) {
 fun LogItem(log: OpeningLog) {
     val isSuccess = log.status == "uspesno"
     val statusColor = if (isSuccess) Color(0xFF4ADE80) else Color(0xFFFB7185)
-    val statusText = if (isSuccess) "✓ Uspešno" else "✗ Neuspešno"
+    val statusText = if (isSuccess) "Uspešno" else "Neuspešno"
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -208,7 +208,22 @@ fun LogItem(log: OpeningLog) {
                 Spacer(Modifier.height(4.dp))
                 Text(formatTimestamp(log.timestamp), color = Color.LightGray, fontSize = 12.sp)
             }
-            Text(statusText, color = statusColor, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            // prikaz stanja odpiranja
+            Text(
+                text = statusText,
+                color = statusColor,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier
+                    .background(
+                        statusColor.copy(alpha = 0.1f),
+                        RoundedCornerShape(10.dp)
+                    )
+                    .padding(
+                        horizontal = 10.dp,
+                        vertical = 5.dp
+                    )
+            )
         }
     }
 }

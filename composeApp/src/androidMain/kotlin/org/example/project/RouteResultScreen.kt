@@ -156,7 +156,23 @@ fun RouteResultScreen(
                                         fontSize = 12.sp
                                     )
                                 }
-                                Text(paketniki[id], color = Color.White, fontSize = 15.sp)
+                                // prikaz kraja in naslova
+                                val naslov = paketniki[id]
+
+                                Text(
+                                    text = naslov.substringBefore('\n'),
+                                    color = Color.White,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+
+                                if ('\n' in naslov) {
+                                    Text(
+                                        text = naslov.substringAfter('\n'),
+                                        color = siva,
+                                        fontSize = 13.sp
+                                    )
+                                }
                             }
                         }
                     }
@@ -166,8 +182,14 @@ fun RouteResultScreen(
 
         Button(
             onClick = onBack,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = modra, contentColor = temna)
+            shape = MaterialTheme.shapes.large,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = modra,
+                contentColor = temna
+            )
         ) {
             Text(
                 when {

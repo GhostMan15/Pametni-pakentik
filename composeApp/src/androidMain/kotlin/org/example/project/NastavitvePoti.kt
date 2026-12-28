@@ -64,7 +64,10 @@ fun IzbiraPoti(
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(if (izbrano) poudarek else Color.Transparent)
+                        .background(
+                            if (izbrano) Color(0xFF164155)
+                            else Color.Transparent
+                        )
                         .selectable(
                             selected = izbrano,
                             role = Role.RadioButton,
@@ -76,7 +79,10 @@ fun IzbiraPoti(
                 ) {
                     Text(
                         text = merilo.naslov,
-                        color = if (izbrano) ozadje else Color.White,
+                        color = if (izbrano)
+                            Color(0xFF67E8F9)
+                        else
+                            Color(0xFFCBD5E1),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center

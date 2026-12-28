@@ -5,6 +5,10 @@ import android.graphics.Color
 import android.view.ViewGroup
 import android.widget.CheckBox
 import androidx.recyclerview.widget.RecyclerView
+import androidx.core.text.bold
+import androidx.core.text.buildSpannedString
+import androidx.core.text.color
+import androidx.core.text.scale
 
 class PaketnikAdapter(
     private val naslovi: Array<String>,
@@ -38,7 +42,24 @@ class PaketnikAdapter(
 
         // odstrani prejsnji dogodek pred ponovno uporabo vrstice
         polje.setOnCheckedChangeListener(null)
-        polje.text = naslovi[position]
+        // oblikovanje imena kraja in naslova
+        val naslov = naslovi[position]
+
+        polje.text = buildSpannedString {
+            bold {
+                append(naslov.substringBefore('\n'))
+            }
+
+            if ('\n' in naslov) {
+                append('\n')
+
+                color(Color.rgb(203, 213, 225)) {
+                    scale(0.9f) {
+                        append(naslov.substringAfter('\n'))
+                    }
+                }
+            }
+        }
         polje.isChecked = izbrani[position]
 
         // ob kliku shrani izbiro za trenutni naslov

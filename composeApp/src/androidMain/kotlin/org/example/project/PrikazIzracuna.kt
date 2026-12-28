@@ -52,11 +52,20 @@ fun GumbiZaIzracun(
             )
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // gumb za izracun poti
             Button(
-                onClick = { zahteva = ZahtevaPoti(idji, nastavitve) },
+                onClick = {
+                    zahteva = ZahtevaPoti(idji, nastavitve)
+                },
+                shape = MaterialTheme.shapes.large,
                 enabled = idji.size >= 2 && (!test || primerUstreza),
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp),
+                contentPadding = PaddingValues(
+                    horizontal = 8.dp,
+                    vertical = 6.dp
+                ),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = poudarek,
                     contentColor = Color(0xFF0F172A),
@@ -64,7 +73,10 @@ fun GumbiZaIzracun(
                     disabledContentColor = Color(0xFFCBD5E1)
                 )
             ) {
-                Text("Izračunaj pot", fontWeight = FontWeight.Bold)
+                Text(
+                    text = "Izračunaj pot",
+                    fontWeight = FontWeight.Bold
+                )
             }
             if (test) {
                 OutlinedButton(

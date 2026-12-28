@@ -20,6 +20,12 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 @Composable
 fun RoutePlannerScreen(
     onBack: () -> Unit
@@ -67,86 +73,78 @@ fun RoutePlannerScreen(
             .padding(20.dp)
     ) {
 
-        // gumb za vrnitev
-        TextButton(
-            onClick = onBack
+        // gumb za vrnitev in naslov
+        Row(
+            verticalAlignment = Alignment.CenterVertically
         ) {
+            IconButton(
+                onClick = onBack,
+                modifier = Modifier.semantics {
+                    contentDescription = "Nazaj"
+                }
+            ) {
+                Canvas(Modifier.size(24.dp)) {
+                    val barva = Color(0xFF67E8F9)
+                    val konica = Offset(4.dp.toPx(), center.y)
+                    val sirina = 2.dp.toPx()
+
+                    drawLine(
+                        barva, konica,
+                        Offset(20.dp.toPx(), center.y),
+                        sirina, StrokeCap.Round
+                    )
+                    drawLine(
+                        barva, konica,
+                        Offset(center.x, 4.dp.toPx()),
+                        sirina, StrokeCap.Round
+                    )
+                    drawLine(
+                        barva, konica,
+                        Offset(center.x, 20.dp.toPx()),
+                        sirina, StrokeCap.Round
+                    )
+                }
+            }
+
             Text(
-                text = "Nazaj",
-                color = Color(0xFF06B6D4),
-                fontSize = 16.sp
+                text = "Načrtovanje poti",
+                fontSize = 25.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White
             )
         }
 
         Spacer(Modifier.height(16.dp))
 
-        // naslov
-        Text(
-            text = "Načrtovanje poti",
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color.White
-        )
-
-        Spacer(Modifier.height(8.dp))
-
-        // opis
-        Text(
-            text = "Izberi paketnike in nastavi parametre poti.",
-            fontSize = 15.sp,
-            color = Color.LightGray
-        )
-
-        Spacer(Modifier.height(24.dp))
-        //TODO
-
-        /// stevilo izbranih paketnikov
-        Text(
-            text = "Izbrani paketniki: $steviloIzbranih / ${paketniki.size}",
-            fontSize = 17.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color(0xFF06B6D4)
-        )
-
-        Spacer(Modifier.height(12.dp))
-
-// gumba za upravljanje izbire
+// stevilo izbranih paketnikov
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            verticalAlignment = Alignment.CenterVertically
         ) {
-
-            // izbira vseh paketnikov
-            Button(
-                onClick = { nastaviIzbiro(true) },
+            Text(
+                text = "Izbrani paketniki",
                 modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF06B6D4),
-                    contentColor = Color(0xFF0F172A)
-                )
-            ) {
-                Text(
-                    text = "Izberi vse",
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
+                color = Color.White,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.SemiBold
+            )
 
-            // odstranitev vseh izbir
-            OutlinedButton(
-                onClick = { nastaviIzbiro(false) },
-                modifier = Modifier.weight(1f)
-            ) {
-                Text(
-                    text = "Počisti izbor",
-                    color = Color(0xFF06B6D4),
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
+            Text(
+                text = "$steviloIzbranih / ${paketniki.size}",
+                modifier = Modifier
+                    .background(
+                        Color(0xFF14384C),
+                        MaterialTheme.shapes.medium
+                    )
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                color = Color(0xFF67E8F9),
+                fontWeight = FontWeight.Bold
+            )
         }
 
         Spacer(Modifier.height(12.dp))
 
-// kartica za prikaz paketnikov
+// seznam paketnikov
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -154,15 +152,49 @@ fun RoutePlannerScreen(
             shape = MaterialTheme.shapes.large,
             colors = CardDefaults.cardColors(
                 containerColor = Color(0xFF1E293B)
-            ),
-            elevation = CardDefaults.cardElevation(6.dp)
+            )
         ) {
+            // gumba za upravljanje izbire
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TextButton(
+                    onClick = { nastaviIzbiro(true) },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        text = "Izberi vse",
+                        color = Color(0xFF67E8F9)
+                    )
+                }
+
+                VerticalDivider(
+                    modifier = Modifier.height(18.dp),
+                    color = Color(0xFF475569)
+                )
+
+                TextButton(
+                    onClick = { nastaviIzbiro(false) },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        text = "Počisti izbor",
+                        color = Color(0xFFCBD5E1)
+                    )
+                }
+            }
+
+            HorizontalDivider(
+                color = Color(0xFF334155)
+            )
 
             // prikaz seznama paketnikov
             AndroidView(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(12.dp),
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .padding(horizontal = 12.dp),
                 factory = { context ->
                     RecyclerView(context).apply {
                         layoutManager = LinearLayoutManager(context)
