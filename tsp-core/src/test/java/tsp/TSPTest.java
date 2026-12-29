@@ -20,11 +20,10 @@ public class TSPTest {
     private static final double PM = 0.1;
 
     public static void main(String[] args) throws IOException {
-        // Med testiranjem zakomentiraj (privzeto seme 123), za poskus pusti vključeno.
+
         RandomUtils.setSeedFromTime();
         System.out.println("Seme: " + RandomUtils.getSeed());
 
-        // najprej preveri branje in razdalje za vseh pet problemov
         for (int p = 0; p < INSTANCES.length; p++) {
             double control = new TSP(INSTANCES[p] + ".tsp").getControlDistance();
             if (control != CONTROL[p]) {
@@ -38,7 +37,6 @@ public class TSPTest {
         for (String instance : INSTANCES) {
             List<String> lines = new ArrayList<>();
             for (int run = 1; run <= RUNS; run++) {
-                // nov objekt: števec ovrednotenj začne z 0, maxFes = 1000 * d
                 TSP problem = new TSP(instance + ".tsp");
                 TSP.Tour best = new GA(POP_SIZE, CR, PM).execute(problem);
                 lines.add(String.format(Locale.US, "%.0f", best.getDistance()));
